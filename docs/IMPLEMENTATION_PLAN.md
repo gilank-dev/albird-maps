@@ -11,6 +11,7 @@ Arsip: [PLAN.md](./PLAN.md) dan bagian opsi di [MASTER_PLAN.md](./MASTER_PLAN.md
 |---|---|
 | Keputusan teknis, task, jadwal | Dokumen ini |
 | Kontrak API, tipe, kode error | `SPEC.md` (tipe kode: `server/src/domain/types.ts`) |
+| Visual: warna, tipografi, komponen, gerak | `DESIGN.md` (dibuat lewat Google Antigravity; layar di Task 10 sampai 15 mengikutinya) |
 | Kebutuhan produk, user story, metrik | `PRD.md` |
 | Aturan lomba | `software-development.pdf`, diringkas di MASTER_PLAN bagian 1 |
 

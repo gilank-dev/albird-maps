@@ -12,6 +12,7 @@ Tech League 2026, Software Development (GDG on Campus IPB University).
 | `server/` | Backend agen (Hono + TypeScript): loop agen, 6 tool, guard deterministik, API rencana |
 | `mobile/` | App Android (Expo + React Native + TypeScript) |
 | `docs/` | PRD, kontrak API (SPEC), rencana implementasi, [changelog](docs/CHANGELOG.md) |
+| `DESIGN.md` | Design system visual (warna, tipografi, komponen, gerak) |
 | `assets/` | Referensi maskot dan ikon Albird |
 
 ## Menjalankan server (mode mock)

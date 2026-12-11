@@ -54,5 +54,9 @@ Repo: https://github.com/gilank-dev/albird-maps
 - **Task 4, agen:** `src/tools/registry.ts` (6 tool, skema zod sekaligus menjadi JSON Schema untuk LLM), `src/tools/session.ts` (konteks sesi yang dibekukan), `src/agent/loop.ts` (maks 8 iterasi, audit log di setiap langkah), `src/agent/prompt.ts`, `src/agent/scripted.ts` (LLM skrip untuk tes). 9 skenario tes termasuk OVER_BUDGET lalu diperbaiki, ID karangan, percobaan mengganti tujuan, dan batas iterasi.
 - **Task 5, API rencana:** `POST /api/plans`, `GET /api/plans/:id`, `/approve`, `/reject`, `/cancel`, timeout 60 detik, reroute dasar, rate limit, batas 1 rencana berjalan, batas body 16 KB. `src/store/plans.ts`, `src/store/rate-limit.ts`, dan `src/agent/heuristic.ts` (perencana kata kunci khusus pengembangan, ditandai `llm: "heuristic"` di health).
 
+### Desain
+- **`DESIGN.md` ditambahkan** (dibuat Gilank lewat Google Antigravity CLI, bukan oleh agen kode): design system "Warm Tactile Cartography" untuk Albird Maps. Isi: tema visual, palet warna dan peran, tipografi, gaya komponen, tata letak, gerak, dan daftar pantangan (misalnya teks putih di atas `#FF4F4A` dilarang, tombol utama memakai `#C92A25`). Menjadi acuan visual untuk Task 10, 11, 12, dan 15. Desain masih bisa berubah karena Antigravity masih bekerja; perubahan berikutnya dicatat di sini.
+- **Pembagian kerja:** Antigravity memegang desain (`DESIGN.md`, aset visual), agen kode memegang implementasi di `server/` dan `mobile/`. Kalau implementasi bertabrakan dengan `DESIGN.md` (misalnya kontras atau ukuran sentuh), yang diubah adalah `DESIGN.md`, lewat Gilank.
+
 ### Belum dikerjakan (lihat IMPLEMENTATION_PLAN bagian 6)
 - Task 5b sampai 18. Task 6 butuh API key Gemini resmi, Task 7 butuh key ORS, Task 8 butuh detail VPS.
