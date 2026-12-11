@@ -11,3 +11,5 @@ scratch.png
 software-development.pdf
 # Runtime data (plan snapshots)
 server/data/
+# Local agent settings (contain local paths)
+.kiro/

@@ -9,6 +9,7 @@ Repo: https://github.com/gilank-dev/albird-maps
 ### Proses kerja
 - **Aturan baru:** setiap perubahan dicatat di dokumen `.md` yang relevan dan di changelog ini, di-commit ke GitHub dengan pesan yang jelas, dan diringkas ke catatan Obsidian proyek. Dicatat di `IMPLEMENTATION_PLAN.md` bagian 0.
 - **Changelog dibuat:** file ini (`docs/CHANGELOG.md`), berisi riwayat lengkap sejak awal implementasi.
+- **Steering lokal Kiro:** aturan yang sama disimpan di `.kiro/steering/change-recording.md` supaya setiap sesi agen di mesin Gilank mengikutinya. Folder `.kiro/` masuk `.gitignore` karena berisi path lokal (lokasi vault Obsidian).
 
 ### Repo dan administrasi (Task 0)
 - **Repo publik dibuat:** https://github.com/gilank-dev/albird-maps, branch `main`. Commit memakai `gilankdev@gmail.com` dan tertaut ke akun `gilank-dev`.
