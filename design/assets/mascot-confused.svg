@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <title>Albird Mascot - Confused / Offline</title>
+  <g transform="rotate(-7 60 62)">
+    <!-- Crest -->
+    <path d="M58 18C62 8 72 7 75 15C70 18 65 20 60 22Z" fill="#E03A36"/>
+    <path d="M48 22C49 12 58 10 61 17C57 20 52 23 48 25Z" fill="#FF4F4A"/>
+    <!-- Torso -->
+    <rect x="30" y="21" width="56" height="71" rx="28" fill="#FF4F4A"/>
+    <ellipse cx="58" cy="70" rx="18" ry="18" fill="#FFF9EF"/>
+    <!-- Wing raised to head -->
+    <path d="M84 52C95 45 96 31 87 28C83 34 80 42 82 52Z" fill="#E03A36"/>
+    <path d="M93 38C95 32 92 29 87 28C86 33 88 37 93 38Z" fill="#5FC41A"/>
+    <path d="M24 55C20 69 25 83 34 87C36 75 36 63 32 53Z" fill="#E03A36"/>
+    <path d="M24 73C25 81 29 86 34 87C34 81 31 75 24 73Z" fill="#5FC41A"/>
+    <!-- Asymmetric confused eyes -->
+    <circle cx="48" cy="43" r="11" fill="#FFFFFF"/>
+    <circle cx="68" cy="45" r="9.5" fill="#FFFFFF"/>
+    <circle cx="49" cy="42" r="5" fill="#2C221E"/>
+    <circle cx="67" cy="46" r="4.5" fill="#2C221E"/>
+    <!-- Raised eyebrow on left -->
+    <path d="M40 29C44 26 50 26 53 29" stroke="#2C221E" stroke-width="3" stroke-linecap="round"/>
+    <!-- Small tilted beak -->
+    <path d="M52 53H65L57 63Z" fill="#FFC81E"/>
+  </g>
+  <!-- Question mark glyph -->
+  <path d="M95 20C95 15 103 15 103 20C103 24 98 25 98 29" stroke="#8F5100" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="98" cy="35" r="2.2" fill="#8F5100"/>
+  <!-- Feet -->
+  <path d="M46 93V102M42 102H50M70 93V102M66 102H74" stroke="#FF9F0F" stroke-width="4" stroke-linecap="round"/>
+</svg>

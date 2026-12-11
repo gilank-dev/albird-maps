@@ -35,6 +35,13 @@ Gilank menilai app v1 fiturnya minim, tampilannya kurang menarik, dan tidak miri
 
 ## 2026-12-11 (Lanjutan)
 
+### Desain v2 & Kepatuhan Lomba (Task 20, Antigravity)
+- **Ekspor rujukan Stitch `3015955218925319842`:** 11 file HTML ReRoute diekspor ke `design/stitch/` beserta indeks `design/stitch/README.md`.
+- **`DESIGN.md` v2 (`DESIGN.md`):** Ditulis ulang sesuai `docs/DESIGN_BRIEF.md` dengan palet terang `#F5EFE6`/`#2C221E` (`13.56:1`), 5 varian cahaya ambient (`Pagi`, `Siang`, `Sore`, `Hujan`, `Malam`), mode gelap navigasi (`#181512` + banner `#2F5241`), 4 tab navigasi bawah (`Maps | Social | Jurnal | Akun`), aturan fokus ring, dan tabel alasan R-31. Seluruh pasangan warna diuji dengan `antislop-contrast`.
+- **20 Layar Stitch v2 (`projects/1390515724049042375`):** Dibuat mencakup Onboarding & Google Sign-In blur (`O1`-`O7`), Maps Harian, Detail Tempat, Tanya Albird, Guardrail, Persetujuan HITL & 0-singgahan, Navigasi Gelap & Simulasi GPS, Keluar Jalur HITL, Tiba + Notifikasi Layar Kunci, Social & QR Teman, Jurnal & Statistik, Akun, Ambient, Privasi/Hapus Akun, Lisensi AI, dan Admin Moderasi; 11 sampel PNG diunduh & diinspeksi di `design/v2/`.
+- **Aset Vektor SVG (`design/assets/`):** Dibuat 5 pose maskot Albird (`mascot-idle.svg`, `mascot-searching.svg`, `mascot-alert.svg`, `mascot-happy.svg`, `mascot-confused.svg`), `albird-pin.svg`, dan `tab-icons.svg`.
+- **Dokumen (`docs/IMPLEMENTATION_PLAN.md`):** Task 20 ditandai selesai dan menunggu review Gilank sebelum memulai Task 21+.
+
 ### Server Hardening, LLM & Provider Terbuka Nyata (Task 5b, 6, 7; 99/99 tes lulus)
 - **Task 5b (`src/domain/types.ts`, `src/domain/guard.ts`, `src/tools/`, `src/store/plans.ts`, `src/app.ts`):**
   - Menambahkan `RouteSource` (`"ors" | "osrm" | "fallback" | "mock"`), validasi `ROUTE_SOURCE_MISMATCH`, saran `suggestedBudgetMin` kelipatan 5 menit di `OVER_BUDGET`, serta peringatan otomatis untuk rute `fallback`.

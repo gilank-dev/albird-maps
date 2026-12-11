@@ -245,11 +245,13 @@ Status: [x] selesai, [ ] belum. Pemilik "Kiro" = agen kode, "AG" = Antigravity.
 
 ### Fase 2 (v2)
 
-**[ ] Task 20: Desain v2 (AG, 12 sampai 14 Des)**
-- [x] Ekspor layar Stitch `3015955218925319842` ke `design/stitch/` (11 HTML, tanpa PNG karena API Stitch tidak mengembalikan screenshot per layar). Belum di-commit, menunggu Antigravity selesai.
-- Terapkan keputusan di tabel "Pencocokan dengan ekspor Stitch" (bagian 1) saat membuat layar baru.
-- Tulis ulang `DESIGN.md` v2 mengikuti `DESIGN_BRIEF.md`: 4 tab, peta penuh, bottom sheet, mode gelap navigasi, cahaya ambient, daftar layar lengkap.
-- Demo: Gilank menyetujui `DESIGN.md` v2 dan 20+ layar Stitch.
+**[x] Task 20: Desain v2 (AG, 12 sampai 14 Des)**
+- [x] Ekspor layar Stitch `3015955218925319842` ke `design/stitch/` (11 HTML, tanpa PNG karena API Stitch tidak mengembalikan screenshot per layar).
+- [x] Terapkan seluruh keputusan di tabel "Pencocokan dengan ekspor Stitch" (bagian 1) dan hasil audit kontras (`antislop-contrast`).
+- [x] Tulis ulang `DESIGN.md` v2 mengikuti `DESIGN_BRIEF.md`: 4 tab, peta penuh, bottom sheet, mode gelap navigasi, 5 varian cahaya ambient, katalog 45 layar.
+- [x] Buat 20 layar Stitch v2 (`projects/1390515724049042375`, indeks di `design/v2/README.md` + 11 PNG diunduh) dan 7 aset vektor SVG (`design/assets/`: 5 pose maskot, pin, ikon tab).
+- [x] Disetujui Gilank (11 Des) bersama rencana revisi 3. Task 21 dan seterusnya boleh dikerjakan.
+- Catatan privasi: contoh email di ekspor Stitch (`design/stitch/09`, `10`) diganti `demo@albird.example` sebelum di-commit.
 
 **[ ] Task 21: Fondasi data dan akun server (Kiro, 12 sampai 13 Des)**
 - SQLite + migrasi, pindahkan penyimpanan rencana dari snapshot JSON, `POST /api/auth/google` (verifikasi JWKS), sesi, middleware auth, `GET/PATCH /api/me`, `DELETE /api/me`, `GET /api/me/export`, kode demo juri (`DEMO_LOGIN`).

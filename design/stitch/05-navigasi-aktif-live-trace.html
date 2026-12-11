@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ReRoute · Active Navigation &amp; Live Trace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a5909553d6f71961===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2F5241',
+        'on-primary': '#FFFFFF',
+        'deep-forest': '#173B2B',
+        'on-deep-forest': '#C4ECD5',
+        'accent': '#994626',
+        'on-accent': '#FFFFFF',
+        'accent-hover': '#7D361C',
+        'accent-warm': '#B85D3B',
+        'transit': '#1B6B7A',
+        'on-transit': '#FFFFFF',
+        'sage-soft': '#E4EDE6',
+        'on-sage-soft': '#173B2B',
+        'mint-text': '#C4ECD5',
+        'trace-charcoal': '#1D1B16',
+        'on-trace-charcoal': '#F6F0E7',
+        'trace-highlight': '#FFB59B',
+        'light-surface': '#F5EFE6',
+        'light-on-surface': '#2C221E',
+        'light-on-surface-muted': '#5C4F48',
+        'light-surface-glass': '#FAF6F0',
+        'light-surface-elevated': '#FFF9EF',
+        'light-surface-sand': '#EDE7DE',
+        'light-border-hairline': '#D8CFC4',
+        'light-pagi-surface': '#F7F1E5',
+        'light-sore-surface': '#EFE3D5',
+        'dark-surface': '#181512',
+        'dark-on-surface': '#F6F0E7',
+        'dark-on-surface-muted': '#B8AFA4',
+        'dark-surface-glass': '#221D19',
+        'dark-surface-elevated': '#2A241F',
+        'dark-primary': '#3D6B54',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#D97752',
+        'dark-on-accent': '#181512',
+        'dark-border-hairline': '#3A322C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '18px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-metric': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'ambient-shift': '280ms',
+        'sheet-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'ambient-shift': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'ambient-shift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --map-ground: #F5EFE6;
+      --map-block: #EDE7DE;
+      --map-road-major: #FFF9EF;
+      --map-road-minor: #E5DDD2;
+      --map-river: #D6E3DF;
+      --map-label: #5C4F48;
+      --glass-bg: rgba(250, 246, 240, 0.92);
+      --glass-border: rgba(44, 34, 30, 0.14);
+      --glass-ink: #2C221E;
+      --glass-muted: #5C4F48;
+      --surface-sand: #EDE7DE;
+    }
+
+    [data-ambient="pagi"] {
+      --map-ground: #F7F1E5;
+      --map-block: #EFE7D8;
+      --map-road-major: #FFFBF2;
+      --map-road-minor: #E6DEC9;
+      --map-river: #D8E6E0;
+      --glass-bg: rgba(255, 250, 242, 0.90);
+      --surface-sand: #EFE7D8;
+    }
+
+    [data-ambient="sore"] {
+      --map-ground: #EFE3D5;
+      --map-block: #E5D6C5;
+      --map-road-major: #FAF1E6;
+      --map-road-minor: #DBC9B5;
+      --map-river: #CBD7D2;
+      --map-label: #524038;
+      --glass-bg: rgba(250, 242, 232, 0.90);
+      --glass-border: rgba(41, 30, 25, 0.16);
+      --glass-ink: #291E19;
+      --glass-muted: #59463E;
+      --surface-sand: #E6D7C6;
+    }
+
+    [data-ambient="malam"] {
+      --map-ground: #181512;
+      --map-block: #221D19;
+      --map-road-major: #2E2822;
+      --map-road-minor: #26201B;
+      --map-river: #1E2C2A;
+      --map-label: #B8AFA4;
+      --glass-bg: rgba(34, 29, 25, 0.88);
+      --glass-border: rgba(246, 240, 231, 0.14);
+      --glass-ink: #F6F0E7;
+      --glass-muted: #B8AFA4;
+      --surface-sand: #2E2822;
+    }
+
+    [data-rain="true"] .map-atmosphere {
+      filter: saturate(0.76) brightness(0.96);
+    }
+
+    .ivory-glass {
+      background-color: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--glass-ink);
+      transition: background-color 280ms cubic-bezier(0.2, 0, 0, 1), border-color 280ms cubic-bezier(0.2, 0, 0, 1), color 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .adaptive-surface-sand {
+      background-color: var(--surface-sand);
+      color: var(--glass-ink);
+    }
+
+    .adaptive-muted {
+      color: var(--glass-muted);
+    }
+
+    .map-canvas {
+      background-color: var(--map-ground);
+      transition: background-color 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased flex justify-center min-h-screen">
+  <div id="app-shell" data-ambient="siang" data-rain="false" class="relative w-full max-w-[390px] min-h-screen overflow-hidden flex flex-col justify-between map-canvas">
+    <!-- LIVE ACTIVE NAVIGATION MAP (>= 69% Unobstructed) -->
+    <div class="absolute inset-0 z-0 map-atmosphere pointer-events-none" aria-hidden="true">
+      <svg class="w-full h-full" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="390" height="844" fill="var(--map-ground)"></rect>
+        <g stroke="var(--map-road-minor)" stroke-width="0.75" stroke-opacity="0.45" fill="none">
+          <path d="M0 140 L390 140 M0 260 L390 260 M0 380 L390 380 M0 500 L390 500 M0 620 L390 620"></path>
+          <path d="M65 0 L65 844 M165 0 L165 844 M265 0 L265 844 M365 0 L365 844"></path>
+        </g>
+
+        <g fill="var(--map-block)">
+          <rect x="24" y="132" width="76" height="88" rx="6"></rect>
+          <rect x="120" y="132" width="84" height="88" rx="6"></rect>
+          <rect x="224" y="132" width="66" height="88" rx="6"></rect>
+          <rect x="308" y="132" width="58" height="88" rx="6"></rect>
+          <rect x="24" y="244" width="76" height="96" rx="6"></rect>
+          <rect x="120" y="244" width="84" height="96" rx="6"></rect>
+          <rect x="224" y="244" width="66" height="96" rx="6"></rect>
+          <rect x="24" y="368" width="76" height="100" rx="6"></rect>
+          <rect x="120" y="368" width="84" height="100" rx="6"></rect>
+          <rect x="224" y="368" width="66" height="100" rx="6"></rect>
+          <rect x="24" y="492" width="76" height="98" rx="6"></rect>
+          <rect x="120" y="492" width="84" height="98" rx="6"></rect>
+          <rect x="224" y="492" width="66" height="98" rx="6"></rect>
+        </g>
+
+        <path d="M300 0 C294 180, 318 330, 302 510 C288 640, 310 740, 298 844" fill="none" stroke="var(--map-river)" stroke-width="20" stroke-linecap="round"></path>
+
+        <g stroke="var(--map-road-minor)" stroke-width="4" stroke-linecap="round" fill="none">
+          <path d="M0 232 L390 232"></path>
+          <path d="M0 356 L390 356"></path>
+          <path d="M0 480 L390 480"></path>
+          <path d="M0 604 L390 604"></path>
+        </g>
+
+        <g stroke="var(--map-road-major)" stroke-width="12" stroke-linecap="round" fill="none">
+          <path d="M110 80 L110 480 L214 480 L214 680"></path>
+          <path d="M214 232 L214 480"></path>
+        </g>
+
+        <!-- Completed Segment (dimmed) -->
+        <path d="M110 580 L110 480" fill="none" stroke="#2F5241" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"></path>
+
+        <!-- Active Walk Route Ahead -->
+        <path d="M110 480 L110 356 L214 356 L214 232" fill="none" stroke="#994626" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+
+        <text x="94" y="430" fill="var(--map-label)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.6" transform="rotate(-90 94 430)">JL. PRAWIROTAMAN</text>
+        <text x="318" y="290" fill="var(--map-label)" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="500" letter-spacing="0.5" transform="rotate(90 318 290)">KALI CODE</text>
+      </svg>
+
+      <!-- Next Stop Pin Ahead -->
+      <div class="absolute top-56 left-48 flex items-center gap-xs">
+        <div class="w-8 h-8 rounded-full bg-accent text-on-accent border-2 border-light-surface-elevated shadow-sm flex items-center justify-center">
+          <i data-lucide="coffee" class="w-4 h-4 stroke-[2]" aria-hidden="true"></i>
+        </div>
+        <div class="ivory-glass px-sm py-xs rounded-md shadow-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm block leading-tight">Klepon Mbah</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent tabular-nums">3 mnt lagi</span>
+        </div>
+      </div>
+
+      <!-- Current Live Walker Position Arrow -->
+      <div class="absolute top-[464px] left-24 flex items-center justify-center">
+        <div class="w-10 h-10 rounded-full bg-primary text-on-primary border-2 border-light-surface-elevated shadow-sm flex items-center justify-center">
+          <i data-lucide="navigation-2" class="w-5 h-5 stroke-[2]" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP FLOATING TURN-BY-TURN PILL -->
+    <header class="relative z-10 px-lg pt-lg flex items-center gap-sm">
+      <div class="flex-1 rounded-xl bg-primary text-on-primary px-lg py-md shadow-sm flex items-center gap-md">
+        <div class="w-touch-min h-touch-min rounded-full bg-deep-forest text-on-deep-forest inline-flex items-center justify-center shrink-0">
+          <i data-lucide="corner-up-right" class="w-5 h-5 stroke-[2]" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-mint-text tabular-nums">120 m · Belok kanan</p>
+          <h1 data-design-text-token="title-sm" class="font-title text-title-sm truncate">Jl. Prawirotaman</h1>
+        </div>
+      </div>
+
+      <button id="ambient-btn" type="button" aria-label="Ubah suasana waktu" class="w-touch-min h-touch-min ivory-glass rounded-full inline-flex items-center justify-center shadow-sm shrink-0 active:scale-95 transition-transform duration-state-change">
+        <i id="ambient-icon" data-lucide="sun" class="w-4 h-4 stroke-[1.75] text-accent" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- WIDE OPEN >= 69% LIVE MAP ZONE + Floating GPS & Rain Controls -->
+    <div class="relative z-10 flex-1 flex items-end justify-end px-lg pb-md pointer-events-none">
+      <div class="flex flex-col items-end gap-sm pointer-events-auto">
+        <button id="rain-btn" type="button" aria-label="Aktifkan mode hujan" aria-pressed="false" class="w-touch-min h-touch-min ivory-glass rounded-full inline-flex items-center justify-center shadow-sm active:scale-95 transition-transform duration-state-change">
+          <i data-lucide="cloud-rain" class="w-4 h-4 stroke-[1.75]" aria-hidden="true"></i>
+        </button>
+        <button type="button" aria-label="Pusatkan kamera navigasi" class="w-touch-min h-touch-min ivory-glass rounded-full inline-flex items-center justify-center shadow-sm active:scale-95 transition-transform duration-state-change">
+          <i data-lucide="crosshair" class="w-5 h-5 stroke-[1.75]" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- COMPACT BOTTOM LIVE TELEMETRY BAR -->
+    <main class="relative z-10 px-md pb-lg">
+      <section class="ivory-glass rounded-xl p-md shadow-sm flex items-center justify-between gap-md">
+        <div class="min-w-0 pl-xs">
+          <div class="flex items-center gap-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums">28 mnt</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-full bg-sage-soft text-on-sage-soft tabular-nums">+9.4%</span>
+          </div>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm adaptive-muted tabular-nums">2.4 km lagi · 2 singgahan</p>
+        </div>
+
+        <div class="flex items-center gap-xs shrink-0">
+          <a href="../home-route-planner/HomeRoutePlanner.html" aria-label="Akhiri navigasi" class="min-h-touch-min px-lg rounded-full adaptive-surface-sand inline-flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Akhiri</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const STATE_KEY = 'reroute_state';
+      const loadState = () => {
+        try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; }
+      };
+      const saveState = (patch) => {
+        const next = { ...loadState(), ...patch };
+        localStorage.setItem(STATE_KEY, JSON.stringify(next));
+      };
+
+      const shell = document.getElementById('app-shell');
+      const ambientBtn = document.getElementById('ambient-btn');
+      const ambientIcon = document.getElementById('ambient-icon');
+      const rainBtn = document.getElementById('rain-btn');
+
+      const ambientStates = [
+        { key: 'siang', icon: 'sun' },
+        { key: 'sore', icon: 'sunset' },
+        { key: 'malam', icon: 'moon' },
+        { key: 'pagi', icon: 'sunrise' }
+      ];
+      let ambientIdx = 0;
+
+      const state = loadState();
+      if (state.ambient) {
+        const idx = ambientStates.findIndex((s) => s.key === state.ambient);
+        if (idx >= 0) {
+          ambientIdx = idx;
+          shell.setAttribute('data-ambient', ambientStates[idx].key);
+          ambientIcon.setAttribute('data-lucide', ambientStates[idx].icon);
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+      if (state.rain) {
+        shell.setAttribute('data-rain', 'true');
+        rainBtn.setAttribute('aria-pressed', 'true');
+        rainBtn.classList.add('bg-accent', 'text-on-accent');
+      }
+
+      const stopCatalog = {
+        klepon: 'Klepon Mbah',
+        mangut: 'Warung Mangut Mbah',
+        kopi: 'Kedai Kopi Rumahan',
+        sabiyo: 'Sanggar Kriya Sabiyo'
+      };
+      const stopPinTitle = document.querySelector('#app-shell span.font-label.text-label-sm.block');
+      if (stopPinTitle && state.stopC && stopCatalog[state.stopC]) {
+        stopPinTitle.textContent = stopCatalog[state.stopC];
+      }
+      const cOn = typeof state.cActive === 'boolean' ? state.cActive : true;
+      const dOn = typeof state.dActive === 'boolean' ? state.dActive : true;
+      const stopCount = (cOn ? 1 : 0) + (dOn ? 1 : 0);
+      const navMeta = document.querySelector('main p.font-mono.text-mono-sm');
+      if (navMeta) {
+        navMeta.textContent = stopCount > 0 ? `2.4 km lagi · ${stopCount} singgahan` : '2.1 km lagi · Langsung';
+      }
+
+      ambientBtn.addEventListener('click', () => {
+        ambientIdx = (ambientIdx + 1) % ambientStates.length;
+        const next = ambientStates[ambientIdx];
+        shell.setAttribute('data-ambient', next.key);
+        ambientIcon.setAttribute('data-lucide', next.icon);
+        saveState({ ambient: next.key });
+        if (window.lucide) lucide.createIcons();
+      });
+
+      rainBtn.addEventListener('click', () => {
+        const isRain = shell.getAttribute('data-rain') === 'true';
+        const nextRain = !isRain;
+        shell.setAttribute('data-rain', String(nextRain));
+        rainBtn.setAttribute('aria-pressed', String(nextRain));
+        rainBtn.classList.toggle('bg-accent', nextRain);
+        rainBtn.classList.toggle('text-on-accent', nextRain);
+        saveState({ rain: nextRain });
+      });
+    });
+  </script>
+
+
+</body></html>

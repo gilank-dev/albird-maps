@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 48" width="192" height="48" fill="none">
+  <title>Albird Maps v2 Bottom Navigation Icons (Maps, Social, Jurnal, Akun)</title>
+  <!-- 1. Maps (0..48) -->
+  <g transform="translate(0,0)">
+    <path d="M24 40s-11-10.5-11-18.5a11 11 0 1 1 22 0C35 29.5 24 40 24 40z" stroke="#2C221E" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="24" cy="21.5" r="3.8" stroke="#2C221E" stroke-width="2.4"/>
+  </g>
+  <!-- 2. Social (48..96) -->
+  <g transform="translate(48,0)">
+    <circle cx="19" cy="18" r="4.5" stroke="#2C221E" stroke-width="2.4"/>
+    <path d="M10.5 34c0-4.2 3.8-7.5 8.5-7.5s8.5 3.3 8.5 7.5" stroke="#2C221E" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="31" cy="19.5" r="3.5" stroke="#2C221E" stroke-width="2.2"/>
+    <path d="M29 26.8c4 .4 7 3.2 7 7.2" stroke="#2C221E" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <!-- 3. Jurnal (96..144) -->
+  <g transform="translate(96,0)">
+    <rect x="12" y="10" width="24" height="28" rx="4" stroke="#2C221E" stroke-width="2.4"/>
+    <path d="M18 18h12M18 24h12M18 30h8" stroke="#2C221E" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <!-- 4. Akun (144..192) -->
+  <g transform="translate(144,0)">
+    <circle cx="24" cy="24" r="13" stroke="#2C221E" stroke-width="2.4"/>
+    <circle cx="24" cy="20" r="4" stroke="#2C221E" stroke-width="2.2"/>
+    <path d="M15.5 34c1.8-3.4 4.9-5.2 8.5-5.2s6.7 1.8 8.5 5.2" stroke="#2C221E" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+</svg>

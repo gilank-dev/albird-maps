@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ReRoute · Onboarding &amp; Walk-First Welcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a5909553d6f71961===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2F5241',
+        'on-primary': '#FFFFFF',
+        'deep-forest': '#173B2B',
+        'on-deep-forest': '#C4ECD5',
+        'accent': '#994626',
+        'on-accent': '#FFFFFF',
+        'accent-hover': '#7D361C',
+        'accent-warm': '#B85D3B',
+        'transit': '#1B6B7A',
+        'on-transit': '#FFFFFF',
+        'sage-soft': '#E4EDE6',
+        'on-sage-soft': '#173B2B',
+        'mint-text': '#C4ECD5',
+        'trace-charcoal': '#1D1B16',
+        'on-trace-charcoal': '#F6F0E7',
+        'trace-highlight': '#FFB59B',
+        'light-surface': '#F5EFE6',
+        'light-on-surface': '#2C221E',
+        'light-on-surface-muted': '#5C4F48',
+        'light-surface-glass': '#FAF6F0',
+        'light-surface-elevated': '#FFF9EF',
+        'light-surface-sand': '#EDE7DE',
+        'light-border-hairline': '#D8CFC4',
+        'light-pagi-surface': '#F7F1E5',
+        'light-sore-surface': '#EFE3D5',
+        'dark-surface': '#181512',
+        'dark-on-surface': '#F6F0E7',
+        'dark-on-surface-muted': '#B8AFA4',
+        'dark-surface-glass': '#221D19',
+        'dark-surface-elevated': '#2A241F',
+        'dark-primary': '#3D6B54',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#D97752',
+        'dark-on-accent': '#181512',
+        'dark-border-hairline': '#3A322C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '18px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-metric': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'ambient-shift': '280ms',
+        'sheet-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'ambient-shift': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'ambient-shift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --ob-ground: #F5EFE6;
+      --ob-card: #FFF9EF;
+      --ob-border: rgba(44, 34, 30, 0.14);
+      --ob-ink: #2C221E;
+      --ob-muted: #5C4F48;
+      --ob-sand: #EDE7DE;
+    }
+
+    [data-ambient="malam"] {
+      --ob-ground: #181512;
+      --ob-card: #2A241F;
+      --ob-border: rgba(246, 240, 231, 0.14);
+      --ob-ink: #F6F0E7;
+      --ob-muted: #B8AFA4;
+      --ob-sand: #2E2822;
+    }
+
+    .ob-shell {
+      background-color: var(--ob-ground);
+      color: var(--ob-ink);
+      transition: background-color 280ms cubic-bezier(0.2, 0, 0, 1), color 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .adaptive-card {
+      background-color: var(--ob-card);
+      border: 1px solid var(--ob-border);
+      color: var(--ob-ink);
+    }
+
+    .adaptive-sand {
+      background-color: var(--ob-sand);
+      color: var(--ob-ink);
+    }
+
+    .adaptive-muted {
+      color: var(--ob-muted);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased flex justify-center min-h-screen">
+  <div id="app-shell" data-ambient="siang" class="w-full max-w-[390px] min-h-screen flex flex-col justify-between ob-shell px-lg pt-xl pb-xl">
+    <!-- Top Brand & Ambient Toggle -->
+    <header class="flex items-center justify-between">
+      <div class="inline-flex items-center gap-sm">
+        <span class="w-8 h-8 rounded-full bg-primary text-on-primary inline-flex items-center justify-center">
+          <i data-lucide="compass" class="w-4 h-4 stroke-[2]" aria-hidden="true"></i>
+        </span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm tracking-tight">ReRoute</span>
+      </div>
+
+      <button id="ambient-btn" type="button" aria-label="Ubah suasana siang atau malam" class="w-touch-min h-touch-min adaptive-card rounded-full inline-flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+        <i id="ambient-icon" data-lucide="sun" class="w-4 h-4 stroke-[1.75] text-accent" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- Editorial Cartographic Illustration & Value Proposition -->
+    <main class="flex flex-col gap-xl my-lg">
+      <!-- Bespoke Cartographic Route Diagram -->
+      <div class="adaptive-card rounded-xl p-lg">
+        <svg class="w-full h-44" viewBox="0 0 326 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="326" height="160" rx="12" fill="var(--ob-sand)" fill-opacity="0.55"></rect>
+          <g stroke="var(--ob-border)" stroke-width="1" stroke-dasharray="3 3">
+            <path d="M0 40 H326 M0 80 H326 M0 120 H326"></path>
+            <path d="M80 0 V160 M163 0 V160 M246 0 V160"></path>
+          </g>
+          <!-- +20% Guardrail Envelope -->
+          <path d="M44 116 C92 48, 234 48, 282 116 C234 136, 92 136, 44 116 Z" fill="#2F5241" fill-opacity="0.12" stroke="#2F5241" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"></path>
+          <!-- Direct A -> B -->
+          <path d="M44 116 L282 116" stroke="#2F5241" stroke-opacity="0.45" stroke-width="2.5" stroke-dasharray="5 5"></path>
+          <!-- Curated A -> C -> D -> B -->
+          <path d="M44 116 C76 116, 96 68, 134 68 C166 68, 178 86, 208 86 C238 86, 252 116, 282 116" stroke="#994626" stroke-width="4" stroke-linecap="round"></path>
+
+          <!-- Clean Map Nodes: Origin, Local Stops, Destination -->
+          <circle cx="44" cy="116" r="10" fill="#2F5241"></circle>
+          <circle cx="44" cy="116" r="4" fill="#FFF9EF"></circle>
+
+          <circle cx="134" cy="68" r="8" fill="#994626"></circle>
+          <circle cx="134" cy="68" r="3" fill="#FFF9EF"></circle>
+
+          <circle cx="208" cy="86" r="8" fill="#994626"></circle>
+          <circle cx="208" cy="86" r="3" fill="#FFF9EF"></circle>
+
+          <circle cx="282" cy="116" r="10" fill="#2C221E"></circle>
+          <circle cx="282" cy="116" r="4" fill="#FFF9EF"></circle>
+        </svg>
+
+        <div class="mt-md flex items-center justify-between gap-sm">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-full bg-sage-soft text-on-sage-soft tabular-nums">
+            Batas Detour ≤20%
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm adaptive-muted">Persetujuan 2 Arah</span>
+        </div>
+      </div>
+
+      <!-- Headline & Copy -->
+      <div class="flex flex-col gap-sm">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-balance">
+          Setiap perjalanan punya singgahan lokal
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md adaptive-muted text-pretty">
+          Temukan UMKM non-viral di jalurmu dengan batas detour maks +20%.
+        </p>
+      </div>
+
+      <!-- Default Mode Pick (Walk-First Emphasized) -->
+      <section class="flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm adaptive-muted">PILIH MODA UTAMA</span>
+        <div class="grid grid-cols-2 gap-sm" role="radiogroup" aria-label="Pilih moda utama">
+          <button type="button" data-mode="walk" aria-checked="true" role="radio" class="ob-mode min-h-touch-min rounded-lg px-md py-sm bg-accent text-on-accent flex items-center gap-sm shadow-sm transition-colors duration-state-change">
+            <i data-lucide="footprints" class="w-4 h-4 stroke-[2]" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Jalan Kaki</span>
+          </button>
+
+          <button type="button" data-mode="motor" aria-checked="false" role="radio" class="ob-mode min-h-touch-min rounded-lg px-md py-sm adaptive-card flex items-center gap-sm transition-colors duration-state-change">
+            <i data-lucide="bike" class="w-4 h-4 stroke-[1.75] text-primary" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Motor</span>
+          </button>
+
+          <button type="button" data-mode="mobil" aria-checked="false" role="radio" class="ob-mode min-h-touch-min rounded-lg px-md py-sm adaptive-card flex items-center gap-sm transition-colors duration-state-change">
+            <i data-lucide="car" class="w-4 h-4 stroke-[1.75]" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Mobil</span>
+          </button>
+
+          <button type="button" data-mode="transit" aria-checked="false" role="radio" class="ob-mode min-h-touch-min rounded-lg px-md py-sm adaptive-card flex items-center gap-sm transition-colors duration-state-change">
+            <i data-lucide="bus" class="w-4 h-4 stroke-[1.75] text-transit" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Transit</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Primary CTA -->
+    <footer class="flex flex-col gap-sm">
+      <a href="../home-route-planner/HomeRoutePlanner.html" class="w-full min-h-touch-min rounded-full bg-primary text-on-primary hover:bg-deep-forest inline-flex items-center justify-center gap-sm px-xl py-md shadow-sm active:scale-95 transition-transform duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Mulai Menjelajah</span>
+        <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2]" aria-hidden="true"></i>
+      </a>
+      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm adaptive-muted text-center">
+        Yogyakarta · Kyoto · Lisbon · Seluruh Dunia
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const STATE_KEY = 'reroute_state';
+      const loadState = () => {
+        try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; }
+      };
+      const saveState = (patch) => {
+        const next = { ...loadState(), ...patch };
+        localStorage.setItem(STATE_KEY, JSON.stringify(next));
+      };
+
+      const shell = document.getElementById('app-shell');
+      const ambientBtn = document.getElementById('ambient-btn');
+      const ambientIcon = document.getElementById('ambient-icon');
+
+      const state = loadState();
+      if (state.ambient === 'malam') {
+        shell.setAttribute('data-ambient', 'malam');
+        ambientIcon.setAttribute('data-lucide', 'moon');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      ambientBtn.addEventListener('click', () => {
+        const isDark = shell.getAttribute('data-ambient') === 'malam';
+        const nextAmbient = isDark ? 'siang' : 'malam';
+        shell.setAttribute('data-ambient', nextAmbient);
+        ambientIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        saveState({ ambient: nextAmbient });
+        if (window.lucide) lucide.createIcons();
+      });
+
+      const modeStyles = {
+        walk: ['bg-accent', 'text-on-accent'],
+        motor: ['bg-primary', 'text-on-primary'],
+        mobil: ['bg-light-on-surface', 'text-light-surface-elevated'],
+        transit: ['bg-transit', 'text-on-transit']
+      };
+
+      const pills = document.querySelectorAll('.ob-mode');
+      const setMode = (m) => {
+        if (!modeStyles[m]) return;
+        pills.forEach((p) => {
+          const isMatch = p.getAttribute('data-mode') === m;
+          p.setAttribute('aria-checked', String(isMatch));
+          p.classList.remove('bg-accent', 'text-on-accent', 'bg-primary', 'text-on-primary', 'bg-light-on-surface', 'text-light-surface-elevated', 'bg-transit', 'text-on-transit', 'shadow-sm', 'adaptive-card');
+          if (isMatch) {
+            p.classList.add(...modeStyles[m], 'shadow-sm');
+          } else {
+            p.classList.add('adaptive-card');
+          }
+        });
+      };
+
+      if (state.mode) setMode(state.mode);
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const m = pill.getAttribute('data-mode');
+          setMode(m);
+          saveState({ mode: m });
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

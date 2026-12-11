@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" width="64" height="72" fill="none">
+  <title>Albird Locked Destination Pin</title>
+  <!-- Two-feather crest -->
+  <path d="M37 11L46 4C48 8 46 13 42 15Z" fill="#E03A36"/>
+  <path d="M31 12L37 3C40 6 39 11 35 14Z" fill="#FF4F4A"/>
+  <!-- Yellow beak pin pointer down -->
+  <path d="M18 39L31 68L44 39Z" fill="#FF9F0F"/>
+  <path d="M23 41L31 63L39 41Z" fill="#FFC81E"/>
+  <!-- Main head badge -->
+  <circle cx="31" cy="29" r="20" fill="#FFFFFF"/>
+  <circle cx="31" cy="29" r="17.5" fill="#C92A25"/>
+  <!-- Single cartoon bird eye -->
+  <circle cx="31" cy="28" r="8.5" fill="#FFFFFF"/>
+  <circle cx="32.5" cy="28" r="4.5" fill="#2C221E"/>
+  <circle cx="34.2" cy="26.3" r="1.6" fill="#FFFFFF"/>
+</svg>

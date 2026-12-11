@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <title>Albird Mascot - Happy Arrival</title>
+  <!-- Crest -->
+  <path d="M59 16C64 6 74 5 77 13C72 17 66 19 60 21Z" fill="#E03A36"/>
+  <path d="M49 20C50 10 59 8 62 15C58 18 53 21 49 23Z" fill="#FF4F4A"/>
+  <!-- Raised celebrating wings -->
+  <path d="M29 52C14 38 12 24 22 20C28 28 33 40 34 54Z" fill="#E03A36"/>
+  <path d="M16 33C14 25 17 21 22 20C24 26 21 31 16 33Z" fill="#5FC41A"/>
+  <path d="M91 52C106 38 108 24 98 20C92 28 87 40 86 54Z" fill="#E03A36"/>
+  <path d="M104 33C106 25 103 21 98 20C96 26 99 31 104 33Z" fill="#5FC41A"/>
+  <!-- Torso -->
+  <rect x="32" y="20" width="56" height="72" rx="28" fill="#FF4F4A"/>
+  <ellipse cx="60" cy="70" rx="18" ry="18" fill="#FFF9EF"/>
+  <!-- Happy eyes -->
+  <circle cx="50" cy="43" r="10.5" fill="#FFFFFF"/>
+  <circle cx="70" cy="43" r="10.5" fill="#FFFFFF"/>
+  <path d="M45 44C47 40 53 40 55 44" stroke="#2C221E" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M65 44C67 40 73 40 75 44" stroke="#2C221E" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Smiling beak -->
+  <path d="M53 50H67L60 64Z" fill="#FFC81E"/>
+  <path d="M60 50H67L60 64Z" fill="#FF9F0F"/>
+  <!-- Wing forest check badge -->
+  <circle cx="88" cy="84" r="14" fill="#2E7D17" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M82 84L86.5 88.5L95 79.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Feet -->
+  <path d="M48 92V101M44 101H52M72 92V101M68 101H76" stroke="#FF9F0F" stroke-width="4" stroke-linecap="round"/>
+</svg>

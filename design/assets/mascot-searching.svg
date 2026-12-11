@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <title>Albird Mascot - Searching Corridor</title>
+  <!-- Crest tilted forward -->
+  <path d="M62 18C68 8 78 8 80 16C75 19 69 21 63 22Z" fill="#E03A36"/>
+  <path d="M52 21C54 12 63 10 66 17C61 20 57 22 52 24Z" fill="#FF4F4A"/>
+  <!-- Torso -->
+  <rect x="30" y="21" width="56" height="71" rx="28" fill="#FF4F4A"/>
+  <ellipse cx="60" cy="70" rx="17" ry="17" fill="#FFF9EF"/>
+  <!-- Raised searching wing -->
+  <path d="M22 52C17 65 23 80 32 84C34 72 34 61 30 51Z" fill="#E03A36"/>
+  <path d="M22 70C23 78 27 83 32 84C32 78 29 73 22 70Z" fill="#5FC41A"/>
+  <!-- Eyes looking right -->
+  <circle cx="50" cy="44" r="10.5" fill="#FFFFFF"/>
+  <circle cx="70" cy="44" r="10.5" fill="#FFFFFF"/>
+  <circle cx="53.5" cy="44" r="5" fill="#2C221E"/>
+  <circle cx="73.5" cy="44" r="5" fill="#2C221E"/>
+  <circle cx="55" cy="42" r="1.8" fill="#FFFFFF"/>
+  <circle cx="75" cy="42" r="1.8" fill="#FFFFFF"/>
+  <!-- Magnifier glass held near eye -->
+  <circle cx="88" cy="54" r="13" fill="#FFF9EF" fill-opacity="0.7" stroke="#2C221E" stroke-width="4"/>
+  <path d="M97 64L107 75" stroke="#2C221E" stroke-width="5" stroke-linecap="round"/>
+  <!-- Beak -->
+  <path d="M54 51H68L61 63Z" fill="#FFC81E"/>
+  <path d="M61 51H68L61 63Z" fill="#FF9F0F"/>
+  <!-- Feet -->
+  <path d="M46 92V101M42 101H50M70 92V101M66 101H74" stroke="#FF9F0F" stroke-width="4" stroke-linecap="round"/>
+</svg>

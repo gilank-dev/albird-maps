@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ReRoute · Lock Screen Live Activity</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a5909553d6f71961===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2F5241',
+        'on-primary': '#FFFFFF',
+        'deep-forest': '#173B2B',
+        'on-deep-forest': '#C4ECD5',
+        'accent': '#994626',
+        'on-accent': '#FFFFFF',
+        'accent-hover': '#7D361C',
+        'accent-warm': '#B85D3B',
+        'transit': '#1B6B7A',
+        'on-transit': '#FFFFFF',
+        'sage-soft': '#E4EDE6',
+        'on-sage-soft': '#173B2B',
+        'mint-text': '#C4ECD5',
+        'trace-charcoal': '#1D1B16',
+        'on-trace-charcoal': '#F6F0E7',
+        'trace-highlight': '#FFB59B',
+        'light-surface': '#F5EFE6',
+        'light-on-surface': '#2C221E',
+        'light-on-surface-muted': '#5C4F48',
+        'light-surface-glass': '#FAF6F0',
+        'light-surface-elevated': '#FFF9EF',
+        'light-surface-sand': '#EDE7DE',
+        'light-border-hairline': '#D8CFC4',
+        'light-pagi-surface': '#F7F1E5',
+        'light-sore-surface': '#EFE3D5',
+        'dark-surface': '#181512',
+        'dark-on-surface': '#F6F0E7',
+        'dark-on-surface-muted': '#B8AFA4',
+        'dark-surface-glass': '#221D19',
+        'dark-surface-elevated': '#2A241F',
+        'dark-primary': '#3D6B54',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#D97752',
+        'dark-on-accent': '#181512',
+        'dark-border-hairline': '#3A322C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '18px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-metric': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'ambient-shift': '280ms',
+        'sheet-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'ambient-shift': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'ambient-shift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .lock-bg {
+      background-color: #181512;
+      color: #F6F0E7;
+    }
+    .lock-card {
+      background-color: #2F5241;
+      color: #FAF6F0;
+      border: 1px solid rgba(250, 246, 240, 0.16);
+    }
+    .lock-pill {
+      background-color: rgba(250, 246, 240, 0.14);
+      color: #FAF6F0;
+    }
+  </style>
+</head>
+<body class="bg-light-surface font-body antialiased flex justify-center min-h-screen">
+  <div class="w-full max-w-[390px] min-h-screen lock-bg px-lg pt-xl pb-xl flex flex-col justify-between">
+    <!-- Top Lock Screen Clock -->
+    <header class="flex flex-col items-center gap-xs pt-lg">
+      <div class="flex items-center gap-xs opacity-75">
+        <i data-lucide="lock" class="w-3.5 h-3.5 stroke-[2]" aria-hidden="true"></i>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Kamis, 10 Desember</span>
+      </div>
+      <span class="font-mono text-6xl font-semibold tracking-tight tabular-nums">10:34</span>
+    </header>
+
+    <!-- Live Activity Widget Card -->
+    <main class="flex flex-col gap-md">
+      <section class="lock-card rounded-3xl p-lg shadow-sm flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <span class="w-6 h-6 rounded-full bg-deep-forest text-mint-text inline-flex items-center justify-center">
+              <i data-lucide="compass" class="w-3.5 h-3.5 stroke-[2]" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-mint-text">ReRoute Live</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-mint-text tabular-nums">8 mnt lagi</span>
+        </div>
+
+        <!-- Turn Instruction -->
+        <div class="flex items-center gap-md">
+          <div class="w-11 h-11 rounded-2xl bg-deep-forest text-on-deep-forest inline-flex items-center justify-center shrink-0">
+            <i data-lucide="corner-up-right" class="w-6 h-6 stroke-[2]" aria-hidden="true"></i>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-mint-text tabular-nums">200 m · Belok kanan</p>
+            <h1 data-design-text-token="title-sm" class="font-title text-title-sm truncate">Jl. Prawirotaman</h1>
+          </div>
+        </div>
+
+        <!-- Upcoming Detour Stop -->
+        <div class="rounded-2xl bg-deep-forest/70 px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <i data-lucide="store" class="w-4 h-4 stroke-[1.75] text-mint-text shrink-0" aria-hidden="true"></i>
+            <div class="min-w-0">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm truncate">Warung Mangut Mbah</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-mint-text opacity-90 tabular-nums">Singgahan searah · 6 mnt lagi</p>
+            </div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-mint-text shrink-0 tabular-nums">+2 mnt</span>
+        </div>
+
+        <!-- 2 Pill Actions -->
+        <div class="grid grid-cols-2 gap-sm">
+          <a href="../active-navigation/ActiveNavigation.html" class="min-h-touch-min rounded-full bg-light-surface-elevated text-light-on-surface inline-flex items-center justify-center gap-xs px-md active:scale-95 transition-transform duration-state-change">
+            <i data-lucide="map" class="w-4 h-4 stroke-[2]" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Buka Peta</span>
+          </a>
+          <button id="skip-widget-btn" type="button" class="min-h-touch-min rounded-full lock-pill inline-flex items-center justify-center gap-xs px-md active:scale-95 transition-transform duration-state-change">
+            <span id="skip-widget-label" data-design-text-token="label-lg" class="font-label text-label-lg">Lewati</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Lock Screen Shortcut -->
+    <footer class="flex items-center justify-between px-sm opacity-75">
+      <a href="../home-discovery/HomeDiscovery.html" class="w-11 h-11 rounded-full lock-pill inline-flex items-center justify-center" aria-label="Buka Maps">
+        <i data-lucide="map" class="w-4 h-4 stroke-[1.75]" aria-hidden="true"></i>
+      </a>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Geser ke atas untuk buka</span>
+      <a href="../profile/Profile.html" class="w-11 h-11 rounded-full lock-pill inline-flex items-center justify-center" aria-label="Buka Pengaturan">
+        <i data-lucide="settings" class="w-4 h-4 stroke-[1.75]" aria-hidden="true"></i>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const STATE_KEY = 'reroute_state';
+      const loadState = () => {
+        try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; }
+      };
+      const saveState = (patch) => {
+        localStorage.setItem(STATE_KEY, JSON.stringify({ ...loadState(), ...patch }));
+      };
+
+      const state = loadState();
+      const stopCatalog = {
+        klepon: 'Klepon Mbah',
+        mangut: 'Warung Mangut Mbah',
+        kopi: 'Kedai Kopi Rumahan',
+        sabiyo: 'Sanggar Kriya Sabiyo'
+      };
+      const stopTitleEl = document.querySelector('main section p.font-label.text-label-sm.truncate');
+      if (stopTitleEl && state.stopC && stopCatalog[state.stopC]) {
+        stopTitleEl.textContent = stopCatalog[state.stopC];
+      }
+
+      const skipBtn = document.getElementById('skip-widget-btn');
+      const skipLabel = document.getElementById('skip-widget-label');
+      if (state.cActive === false) {
+        skipLabel.textContent = 'Dilewati';
+        skipBtn.classList.add('opacity-60');
+      }
+      skipBtn.addEventListener('click', () => {
+        skipLabel.textContent = 'Dilewati';
+        skipBtn.classList.add('opacity-60');
+        saveState({ cActive: false });
+      });
+    });
+  </script>
+
+
+</body></html>

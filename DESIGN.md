@@ -1,105 +1,138 @@
-# Design System: Albird Maps
+# Design System: Albird Maps v2
 
-Reading this as: Android commuter navigation application for urban commuters (ages 18-40), in a **Warm Tactile Cartography** visual language, `Dial: ENERGY 2 / RHYTHM 2 / MOTION 1`.
-
-**Tagline:** "Mampir tanpa telat."
-**Scope:** Single-purpose commuter navigation with 4 steps ("Mau ke mana?" -> "Albird lagi nyari..." -> "Setuju sama rutenya?" -> "Jalan" -> "Tiba"). No login wall, no social feed, no journal tab, no payment screen, no bottom navigation bar.
-
----
-
-## 1. Visual Theme & Atmosphere
-
-Albird Maps feels like a dependable daylight co-pilot built on warm ivory paper and crisp cartographic lines. The bottom sheet rises cleanly over an OpenFreeMap daylight vector map, keeping the route corridor legible at a glance while commuting. Every decision is grounded in trust and deterministic clarity: locked destination chips look solid and immovable, budget meters split route delay from stop dwell time transparently, and the flat geometric red Albird parrot only appears when its presence explains an agent state, guard outcome, or route handoff.
+- **Versi:** 2.0 (11 Des 2026)
+- **Produk:** Albird Maps (app navigasi komuter harian berbasis agen AI di Android)
+- **Tagline:** "Mampir tanpa telat."
+- **Rujukan:** `docs/DESIGN_BRIEF.md`, `scratch.png`, ekspor Stitch `3015955218925319842` (`design/stitch/`), `docs/PRD.md` v2.0, `anti-slop/audit-001-2026-12-11.md`
+- **Dial Antislop:** `ENERGY 3 / RHYTHM 2 / MOTION 2` (komponen utama hidup seperti app peta harian; navigasi tetap tenang saat berkendara)
 
 ---
 
-## 2. Color Palette & Roles
+## 1. Alasan Keputusan Desain (R-31 Rationale)
 
-All color pairings below have been verified against WCAG 2.2 AA contrast thresholds.
-
-- **Ivory Paper** (`#F7F7F2`) : Primary bottom-sheet surface and full-screen canvas (derived from mascot reference backdrop).
-- **Clean White** (`#FFFFFF`) : Elevated cards, search inputs, stop cards, and floating simulation controls.
-- **Warm Stone** (`#EEECE4`) : Unselected chips, mode track background, and remaining budget segment in Meteran Budget.
-- **Structural Sand Border** (`#E5E3DC`) : 1px borders separating elevated cards and controls without heavy drop shadows.
-- **Charcoal Plum** (`#3A2F3A`) : Primary ink, active turn-by-turn navigation banner background, mascot eye ink (contrast 11.86:1 on Ivory Paper, WCAG AAA). Pure black `#000000` is strictly banned.
-- **Muted Plum-Slate** (`#645864`) : Secondary text, addresses, metadata, audit timestamps (contrast 6.26:1 on Ivory Paper, WCAG AA+).
-- **Albird Crimson** (`#C92A25`) : Single primary accent for the one primary CTA per screen (white `#FFFFFF` text on `#C92A25` yields 5.47:1 WCAG AA+), active proposed/approved route polyline, and locked destination emblem.
-- **Albird Mascot Red** (`#FF4F4A`) : Graphic illustration body of the Albird mascot and large map pin fills ONLY. Never used behind small white text (contrast is 3.25:1).
-- **Beak Gold** (`#FFC81E` with `#3A2F3A` ink, contrast 8.21:1) : Dwell-time segment in Meteran Budget and off-route warning header border.
-- **Warning Amber** (`#8F5100` text on `#FFF7E0` surface, contrast 5.87:1) : Unverified opening hours ("Jam buka belum terverifikasi"), fallback route notices, zero-stop budget recommendations, and off-route alert banner background.
-- **Wing Forest** (`#2E7D17` text on `#FFFFFF`, contrast 5.17:1; `#ECFDF3` soft surface; `#5FC41A` graphic wing accent) : Passed guard checks, on-budget confirmation, and completed arrival route highlight.
-- **Guard Reject Crimson** (`#B42318` text on `#FEF2F2` surface, contrast 6.01:1) : `OVER_BUDGET` guard rejection rows in the live Audit Log and error callouts.
-- **Base Route Slate** (`#7D777D`) : Dashed baseline route polyline contrasted against the bold solid Albird Crimson proposed route.
+| Keputusan | Alasan 1 Baris |
+|---|---|
+| Peta penuh layar di tab Maps | Pengemudi membutuhkan konteks jalur dan tempat sekitar secara langsung sebelum menyentuh tombol cari. |
+| Fondasi kertas hangat `#F5EFE6` + tinta `#2C221E` | Mengurangi silau layar di luar ruang sekaligus mempertahankan kontras `13.56:1` (WCAG AAA). |
+| Banner navigasi hijau `#2F5241` di atas peta gelap `#181512` | Memberi kontras tinggi (`8.74:1`) antara instruksi belokan aktif dan peta malam agar mudah dibaca sekilas. |
+| Tombol utama `#C92A25` (bukan `#FF4F4A` milik maskot) | Merah maskot `#FF4F4A` gagal WCAG AA (`3.25:1`) dengan teks putih, sedangkan `#C92A25` mencapai `5.47:1`. |
+| Bottom sheet bertingkat & HITL ringkas 1 baris | Membuka ruang peta lebih luas tanpa menyembunyikan status budget telat maupun tombol Setujui / Tolak. |
+| 4 tab bawah dengan avatar Google | Menyatukan alur harian (Maps, Social, Jurnal, Akun) yang mewajibkan login Google sekali sentuh per tab >= 48 dp. |
+| Font `Plus Jakarta Sans` + `JetBrains Mono` | Keterbacaan Bahasa Indonesia yang bersih dengan angka ETA, jarak, dan budget rata-kolom (`tabular-nums`). |
+| Maskot Albird hanya di 5 momen status | Menghindari hiasan kosong: hadir saat welcome, agen bekerja, guard menolak, tiba, dan error/kosong. |
 
 ---
 
-## 3. Typography Rules
+## 2. Token Warna (Terverifikasi WCAG 2.2 AA)
 
-- **Headline & Body:** `Plus Jakarta Sans` : Clean geometric clarity tuned for fast scanning in Bahasa Indonesia. Headlines use tight tracking (`-0.02em`), strong weight contrast (`600`-`700`), and concise phrasing. Body text minimum `14px` (`0.875rem`) with `1.45` line-height and `65ch` max width.
-- **Tabular Metrics, Distances, Durations & Audit Logs:** `JetBrains Mono` (`tabular-nums`) : Used strictly for numeric telemetry (`+17 mnt`, `650 m`, `00:06`, `08:49`, `240 m`), tool names (`get_base_route`, `OVER_BUDGET`), and timestamps.
-- **Banned:** `Inter`, generic system serifs (`Times New Roman`, `Georgia`), decorative oversized monospace headings, wide-tracked ALL-CAPS labels (`HOW IT WORKS`), emojis, and em dashes (`—`).
+### 2.1 Mode Terang & Cahaya Ambient (Daylight Default)
+- `lightSurface`: `#F5EFE6` (latar utama, sheet, peta terang; teks `#2C221E` kontras `13.56:1`)
+- `lightSurfaceGlass`: `#FAF6F0` (bar pencarian mengambang, navigasi bawah, overlay peta 92% opasitas)
+- `lightSurfaceElevated`: `#FFF9EF` (kartu tempat, kartu posting, modal)
+- `lightSurfaceSand`: `#EDE7DE` (track pasif, chip belum terpilih, sisa Meteran Budget)
+- `lightBorderHairline`: `#D8CFC4` (garis batas 1 dp antar kartu dan pemisah baris)
+- `inkPrimary`: `#2C221E` (judul dan teks utama; `#000000` murni dilarang)
+- `inkMuted`: `#5C4F48` (alamat, jarak, timestamp, label tab nonaktif; `6.89:1` di atas `#F5EFE6`)
 
----
+### 2.2 Varian Cahaya Ambient (Sesuai Waktu & Open-Meteo)
+- `ambientPagi`: `#F7F1E5` (cahaya pagi hangat; teks `#2C221E` `> 13:1`)
+- `ambientSiang`: `#F5EFE6` (netral siang terang; teks `#2C221E` `13.56:1`)
+- `ambientSore`: `#EFE3D5` (teduh sore; teks `#2C221E` `12.27:1`)
+- `ambientHujan`: `#E6EDF0` (modifier mendung/hujan di atas peta saat `isRaining = true`; teks `#2C221E` `13.09:1`)
+- `ambientMalam`: `#181512` (menggunakan token mode gelap di bawah)
 
-## 4. Component Stylings
+### 2.3 Mode Gelap & Navigasi Aktif (`M15`, `M16`, `M17`)
+- `darkSurface`: `#181512` (latar peta gelap dan halaman tema gelap; teks `#F6F0E7` kontras `16.05:1`)
+- `darkSurfaceGlass`: `#221D19` (panel telemetri bawah & sheet overlay gelap)
+- `darkSurfaceElevated`: `#2A241F` (kartu gelap, chip simulasi GPS)
+- `darkBorderHairline`: `#3A322C` (border 1 dp gelap)
+- `darkInkPrimary`: `#F6F0E7` (teks utama gelap, `16.05:1` di atas `#181512`)
+- `darkInkMuted`: `#B8AFA4` (teks sekunder gelap, `8.40:1` di atas `#181512`)
+- `navBannerGreen`: `#2F5241` (banner instruksi belokan utama; teks `#FFFFFF` kontras `8.74:1`)
+- `navBannerDeep`: `#173B2B` (badge sub-maneuver/persimpangan berikutnya; teks `#C4ECD5` kontras `9.61:1`)
 
-- **Primary & Secondary Buttons:** Flat, zero outer glow, minimum height `48dp` (`52dp` for primary sticky CTA). Maximum one primary `#C92A25` CTA per screen. Secondary actions use crisp 1px `#3A2F3A` or `#E5E3DC` outline buttons. Tactile `-1px` active press response.
-- **Chip Gembok Tujuan Terkunci:** Compact solid pill or card header displaying a padlock icon, `"Tujuan Terkunci: [Nama Tujuan]"`, and optional `"Ubah"` action on the plan form. Conveys deterministic destination lock at a glance.
-- **Meteran Budget:** One unified horizontal segmented bar (`12px` height, `6px` radius) dividing total detour budget into three segments: route detour (`#C92A25`), estimated dwell time (`#FFC81E`), and remaining budget (`#EEECE4`). Always paired with separated numeric labels (`+X mnt rute + ~Y mnt perkiraan mampir`).
-- **Cards & Hierarchy:** Generous `16px` corner radius (`ROUND_TWELVE` token scale) on bottom sheets and primary cards, `1px` `#E5E3DC` border, minimal whisper shadow reserved exclusively for floating map overlays (turn-by-turn banner, GPS simulation bar, bottom sheet edge).
-- **Inputs & Chips:** Rectangular inputs with `12px` radius, label above input, helper text below, focus ring in `#C92A25`. Mode selector and budget/intent chips meet `48dp` minimum tap target.
-- **Functional Albird Mascot (4 Poses):** Flat geometric red parrot (capsule torso, two large round eyes, yellow-orange beak, two-feather red crest, green-tipped red wings) used strictly on informative states:
-  1. Empty greeting beside "Mau ke mana?"
-  2. Scanning/searching pose beside live Audit Log
-  3. Presenting/alert pose on Approval Gate & zero-stop guard explanation
-  4. Happy pose on Arrival / confused pose on Error State
-  App mark and locked destination map pin use the single-eye red bird-pin silhouette.
-- **Loading, Empty & Error States:** Never use generic circular spinners or empty "No data" labels. Loading shows the live step-by-step Audit Log with elapsed timer and cancel button. Empty and zero-stop states explain why and offer a concrete next action (such as raising budget to `suggestedBudgetMin` or proceeding on the base route). Error states explain the failure in plain Bahasa Indonesia and offer `"Coba Lagi"`, `"Ubah Rencana"`, or manual map origin selection.
-
----
-
-## 5. Layout Principles
-
-- **Map-First Mobile Ergonomics:** Every route screen pairs an OpenFreeMap daylight vector map (`© OpenStreetMap · OpenFreeMap` attribution always visible at map corner) in the upper `30%-55%` viewport with a single focused bottom sheet (`#F7F7F2`) below.
-- **No Overlapping Text or Controls:** All map badges, legends, turn banners, and simulation bars occupy clean, non-colliding spatial zones.
-- **Strict 48dp Touch Targets:** Every chip, icon button, toggle, and CTA respects `>= 48dp` touch area and zero horizontal overflow on narrow Android phones (`360px` width).
-
----
-
-## 6. Motion & Interaction
-
-- **DIAL MOTION 1 (Restrained & Purposeful):** No endless bouncing, floating, or pulsing loops. Subtle press states (`-1px` tactile translate), smooth sheet transitions, and skeletal shimmer solely on the active in-flight Audit Log row while `planning` is in progress.
-
----
-
-## 7. Anti-Patterns (Strictly Banned)
-
-- No login walls, no social feeds, no journal tabs, no profile/account bottom navigation bars.
-- No emojis anywhere in headings, bullets, chips, or buttons.
-- No em dash character (`—`) anywhere in UI copy; use commas, periods, colons, or parentheses.
-- No `Inter` font, no pure `#000000`, no blue-purple/neon gradients, no outer button glows, no multi-layer glassmorphism.
-- No white text on `#FF4F4A` mascot red (fails WCAG AA); always use `#C92A25` for white-text primary buttons.
-- No AI marketing buzzwords ("AI Powered", "Next-Gen", "Seamless", "Revolutionary") or generic CTAs ("Get Started", "Learn More").
-- No fabricated user data, real PII coordinates, or fake opening hours (display `"Jam buka belum terverifikasi"` when OSM `opening_hours` is absent; use synthetic corridor names like `Bubur Ayam Pak Contoh`, `SPBU Contoh 34.000`, `Kampus IPB Dramaga`).
+### 2.4 Aksen Merek & Semantik Status
+- `albirdCrimson`: `#C92A25` (CTA utama dengan teks `#FFFFFF`: `5.47:1` di `#FFFFFF`, `5.22:1` di `#FFF9EF`; garis rute usulan/aktif)
+- `albirdCrimsonDark`: `#FF7B77` (aksen merah aman di permukaan `#221D19` gelap: `6.64:1`)
+- `albirdMascotRed`: `#FF4F4A` (warna badan maskot Albird & isi pin peta **saja**, dilarang untuk latar teks putih kecil)
+- `beakGold`: `#FFC81E` (segmen durasi singgah di Meteran Budget & aksen paruh; teks `#2C221E` `9.99:1`)
+- `beakOrange`: `#FF9F0F` (gradasi paruh maskot & badge peringkat atas)
+- `wingForestText`: `#2E7D17` / `#173B2B` di `#E4EDE6` (`10.35:1`) | di mode gelap `#7CE364` di `#221D19` (`10.36:1`) -> lolos guard, tepat batas waktu, status buka
+- `warningAmberText`: `#8F5100` di `#FFF7E0` (`5.87:1`) | di mode gelap `#FCD34D` di `#2A241F` (`10.63:1`) -> jam buka belum terverifikasi, `RAMAI`, keluar jalur, fallback cadangan
+- `guardRejectText`: `#B42318` di `#FEF2F2` (`6.01:1`) | di mode gelap `#FCA5A5` di `#221D19` (`8.80:1`) -> penolakan guard (`OVER_BUDGET`, `TUTUP`), error jaringan/guardrail
 
 ---
 
-## 8. Stitch Project Reference
+## 3. Tipografi & Skala Ukuran
 
-- **Stitch Project URL:** [Albird Maps - Android Commuter Navigation](https://stitch.withgoogle.com/projects/16373864696952141788)
-- **Project ID:** `16373864696952141788`
-- **Design System Asset ID:** `assets/7921633654262535137` (`Albird Maps - Warm Tactile Cartography`)
+- **Font UI (`Plus Jakarta Sans`):**
+  - Display / Sapaan Home (`O1`, `M1`): `26px`, Bold (`700`), tracking `-0.5px`
+  - Judul Sheet / Halaman (`M11`, `S1`, `J1`, `A1`): `20px`, Bold (`700`), line-height `26px`
+  - Judul Kartu / Tempat (`M5`, `S7`): `16px`, SemiBold (`600`), line-height `22px`
+  - Isi Teks (`body`): `14px` s.d. `15px`, Regular (`400`), line-height `21px`, maks 65 karakter
+  - Metadata / Atribusi Peta: minimum **`12px`** (ukuran `10px`-`11px` dari audit v1 dilarang)
+- **Font Telemetri (`JetBrains Mono`, `tabular-nums`):**
+  - Angka navigasi aktif (`M15`): `22px` Bold (`18:35`, `150 m`, `+14 mnt`)
+  - Angka kartu / audit log (`M10`, `M11`, `J3`): `13px`-`15px` Medium/Bold
+- **Dilarang:** font `Inter`, font serif generik, `text-[10px]`/`text-[11px]`, em dash (`—`), emoji dekoratif, ALL-CAPS berjarak lebar.
 
-| # | Screen Title | Screen ID | Role |
-|---|---|---|---|
-| 01 | `01 - Layar Utama & Empty State (Mau ke mana?)` | `575067d66189466b9bab333d8205ebd1` | Empty state, origin & destination picker |
-| 02 | `02 - Layar Rencana Terisi (Tujuan Terkunci & Form Niat)` | `2c7dc8466a724140bbc8f0489575358f` | Locked destination chip, mode, budget, intent form |
-| 03 | `03 - Layar Agen Bekerja (Live Audit Log & Guard Correction)` | `dd7efc8802c143d2902ca10be752d00b` | Live audit log & deterministic `OVER_BUDGET` retry |
-| 04 | `04 - Layar Persetujuan HITL (Setuju sama rutenya?)` | `09f2efc6543f48bf8a83d036c8cec000` | Hero HITL gate, dashed vs solid route, Meteran Budget |
-| 05 | `05 - Sheet Tolak & Revisi (HITL Feedback)` | `910ce505213047009494e8daf0d537a7` | Rejection chips & revision notes (`0..300` chars) |
-| 06 | `06 - Persetujuan 0 Singgahan (Saran Budget Guard)` | `4bc335ab6e7c49bd8500c159561e6755` | Zero-stop fallback & server `suggestedBudgetMin` CTA |
-| 07 | `07 - Navigasi Aktif & Mode Simulasi GPS (Jalan)` | `90cca116dbd545649d502af5b108973e` | Turn-by-turn banner, GPS simulation bar (`1x/5x/15x`) |
-| 08 | `08 - Deteksi Keluar Jalur (Off-Route Reroute HITL Gate)` | `406f5c9bf0f44a35b6cd23d10929970f` | Non-destructive off-route reroute approval gate |
-| 09 | `09 - Layar Tiba di Tujuan & Ringkasan Perjalanan (Tiba)` | `8bc76ca0edeb45d0b7209816cb50130c` | Arrival confirmation & Destination Lock summary |
-| 10 | `10 - Layar Error State (Gangguan Jaringan & Fallback GPS Manual)` | `f998b8680b454a099d68ef12c37ed0ef` | Network error recovery & manual map origin fallback |
+---
 
+## 4. Komponen Inti v2
+
+1. **Bottom Navigation Bar 4 Tab (`Maps | Social | Jurnal | Akun`):**
+   - Tinggi `68 dp` + safe-area bawah, latar `#FAF6F0` (terang) atau `#221D19` (gelap) dengan border atas 1 dp.
+   - Setiap item minimal `48 x 48 dp` sentuh: ikon vektor + label `12px` aktif `#C92A25` (terang) / `#FF7B77` (gelap), nonaktif `#5C4F48` / `#B8AFA4`.
+   - Tab `Akun` memakai foto profil bulat akun Google (`24 x 24 dp`, border `1.5 dp` aktif saat di tab Akun).
+2. **Kolom Cari Mengambang & Pil Cuaca (`M1`):**
+   - Pil mengambang di atas peta berisi pin Albird, teks `"Mau ke mana, {nama}?"`, ikon suara (`Tanya Albird`), dan pil cuaca Open-Meteo (`27°C Gerimis`).
+   - Di bawahnya: baris chip horizontal scrollable (`min-height: 48dp`): `Tanya Albird`, `Sarapan`, `Bensin`, `ATM`, `Apotek`, `Ngopi`.
+3. **Bottom Sheet Bertingkat (`M1`, `M2`, `M9`–`M13`):**
+   - 3 tinggi: `Peek` (22%), `Half` (52%), `Expanded` (88%). Handle tarik `36 x 4 dp` di tengah atas.
+   - Di layar `M1`/`M2` ("Di sekitarmu"): menampilkan pintasan `Rumah` / `Kantor`, riwayat tujuan, dan tempat koridor dengan jarak + rating komunitas + status jam buka apa adanya.
+4. **Kartu Detail Tempat (`M4`, `M5`, `S7`):**
+   - Tag jam buka menyalin nilai OSM apa adanya (`Mo-Su 06:00-22:00`) atau label amber `"Jam buka belum terverifikasi"`.
+   - Pil laporan kondisi terbaru berbatas waktu (`RAMAI · 20 mnt lalu`, `TUTUP · 2 laporan, disembunyikan guard`).
+   - Aksi lengkap dengan target `>= 48 dp`: `Rute ke sini`, `Jadikan singgahan`, `Simpan`, `Tulis ulasan`, `Laporkan kondisi`.
+5. **HITL Ringkas 1 Baris & Meteran Budget (`M11`, `M12`, `M13`):**
+   - Batang **Meteran Budget** (`12 dp` tinggi): merah `#C92A25` (tambahan rute) + kuning `#FFC81E` (estimasi mampir) + krem `#EDE7DE` (sisa batas).
+   - Footer lengket di sheet persetujuan menampilkan status 1 baris (`"+17 mnt / 20 mnt · 2 singgahan"`) + tombol `"Setujui & Mulai Navigasi"` (`#C92A25`) dan `"Tolak & Revisi"`.
+6. **Banner Navigasi Gelap & Kontrol Simulasi (`M15`, `M16`, `M17`):**
+   - Banner atas berwarna `#2F5241` (`#173B2B` untuk belokan selanjutnya), font mono besar untuk jarak belok, banner non-destruktif kuning `#FFC81E`/`#FFF7E0` (terang) atau `#2A241F` border `#FCD34D` (gelap) saat keluar jalur `> 60 m`.
+   - Kontrol simulasi `1x`, `5x`, `15x` wajib minimal `44 x 44 dp` (aman `48 dp`).
+   - Padanan Live Activity Stitch (`11-lock-screen-live-activity.html`): notifikasi berjalan Android berwarna `#2F5241` / `#181512` berisi instruksi belokan + ETA + sisa singgahan.
+7. **Layar Login Google & Onboarding (`O1`–`O7`):**
+   - `O3`: Peta koridor blur di latar belakang (diambil dari sketsa `scratch.png`: *"Blur form login"*), kartu tengah berisi maskot Albird menyapa, judul `"Masuk ke Albird Maps"`, satu tombol resmi Google `"Masuk dengan Google"`, dan tautan Syarat Layanan & Kebijakan Privasi.
+   - `O4`: Jika Play Services atau jaringan gagal, tampil `"Coba lagi"` serta tautan kecil `"Masuk dengan kode demo juri"` (hanya tampil bila server mengaktifkan `DEMO_LOGIN=1`).
+
+---
+
+## 5. Maskot Albird (5 Pose) & Aset Visual
+
+Folder aset vektor SVG sumber berada di `design/assets/`:
+1. `mascot-idle.svg` : Diam / menyapa (Onboarding, State kosong `J4`/`M1`)
+2. `mascot-searching.svg` : Menoleh mencari (Agen Bekerja `M10`, Tanya Albird memproses `M6`)
+3. `mascot-alert.svg` : Waspada / memegang papan tanda (Penolakan guardrail `M8`, batas budget `M13`, error jaringan/GPS)
+4. `mascot-happy.svg` : Senang sayap terangkat (Tiba di Tujuan `M18`)
+5. `mascot-confused.svg` : Bingung miring (Gagal memuat, offline, atau hasil geocode kosong)
+6. `albird-pin.svg` & `tab-icons.svg` : Pin kepala Albird bermata satu & set ikon tab (`Maps`, `Social`, `Jurnal`, `Akun`).
+
+---
+
+## 6. Katalog Layar Resmi v2 (5 Set, 45 Kode Layar)
+
+Setiap layar data wajib menggambar 4 state: **kosong**, **memuat (skeleton terukur, tanpa spinner generik)**, **error ("Coba Lagi" / "Ubah Rencana")**, dan **offline**. Semua fokus input dan tombol wajib memiliki ring fokus terlihat minimal `3:1` (perbaikan Temuan `#4` audit v1).
+
+- **Onboarding (`O1`–`O7`):** `O1` Welcome animasi, `O2` Perkenalan, `O3` Login Google blur, `O4` Error Login + kode demo juri, `O5` Syarat & Privasi wajib, `O6` Telemetri (default mati), `O7` Izin lokasi.
+- **Maps (`M1`–`M18`):** `M1` Home Peta, `M2` Sheet Di Sekitarmu, `M3` Pencarian, `M4` Kartu Pratinjau, `M5` Detail Tempat, `M6` Tanya Albird Chat, `M7` Tanya Albird Suara, `M8` Ditolak Guardrail, `M9` Form Rencana, `M10` Albird Lagi Nyari (Audit Log), `M11` Persetujuan HITL, `M12` Tolak & Revisi, `M13` 0 Singgahan + Saran Budget, `M14` Alternatif Rute, `M15` Navigasi Gelap + Simulasi GPS, `M16` Keluar Jalur HITL, `M17` Notifikasi Berjalan, `M18` Tiba & Laporan Rute.
+- **Social (`S1`–`S7`):** `S1` Direktori UMKM Lokal & Feed Teman/Kota (sub-tab `UMKM Lokal | Teman`, P0 UMKM + P1 Feed), `S2` Buat Posting, `S3` Detail Posting & Komentar, `S4` Teman (`@username` & QR), `S5` Share Lokasi (10m/30m/24j), `S6` Pin Teman di Peta, `S7` Tulis Ulasan / Laporkan Kondisi.
+- **Jurnal (`J1`–`J4`):** `J1` Timeline Perjalanan (+ tombol `Ulangi` rute & lencana penjelajah P1), `J2` Detail Perjalanan & Ekspor GPX, `J3` Statistik & Grafik, `J4` State Kosong Jurnal.
+- **Akun (`A1`–`A9`):** `A1` Profil & Skor Kontribusi, `A2` Favorit (Rumah/Kantor), `A3` Preferensi, `A4` Tema & Cahaya Ambient, `A5` Privasi, Ekspor JSON & Hapus Akun, `A6` Bantuan (Docs/FAQ/Support), `A7` Feedback, `A8` Tentang (Lisensi + Deklarasi AI), `A9` Admin Moderasi.
+
+---
+
+## 7. Referensi Project Stitch v2
+
+- **Project Arsip v1:** `projects/16373864696952141788` (10 layar v1)
+- **Project Rujukan ReRoute:** `projects/3015955218925319842` (11 layar ReRoute, diekspor ke `design/stitch/`)
+- **Project Aktif v2:** [Albird Maps v2 - Super App Nav & Agentic Commuter](https://stitch.withgoogle.com/projects/1390515724049042375) (`projects/1390515724049042375`, Design System `assets/12942992025018199815`), **20 layar lengkap** terdokumentasi di [design/v2/README.md](./design/v2/README.md).
