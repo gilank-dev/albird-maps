@@ -1,6 +1,6 @@
 # Rencana Implementasi Albird Maps v1.0
 
-Dokumen terkait: [PRD.md](./PRD.md) (kebutuhan produk), [SPEC.md](./SPEC.md) (kontrak API dan tipe).
+Dokumen terkait: [PRD.md](./PRD.md) (kebutuhan produk), [SPEC.md](./SPEC.md) (kontrak API dan tipe), [CHANGELOG.md](./CHANGELOG.md) (riwayat perubahan).
 Arsip: [PLAN.md](./PLAN.md) dan bagian opsi di [MASTER_PLAN.md](./MASTER_PLAN.md) sudah digantikan dokumen ini. Matriks kepatuhan guidebook (MASTER_PLAN bagian 1) dan daftar referensinya (bagian 7) tetap berlaku sebagai rujukan.
 
 - Disusun 11 Des 2026, revisi 2 (11 Des 2026) setelah audit rencana dan kode.
@@ -15,6 +15,13 @@ Arsip: [PLAN.md](./PLAN.md) dan bagian opsi di [MASTER_PLAN.md](./MASTER_PLAN.md
 | Aturan lomba | `software-development.pdf`, diringkas di MASTER_PLAN bagian 1 |
 
 Kalau dua dokumen bertentangan, urutan di atas yang menang. Setiap perubahan keputusan dicatat di bagian 9 (Log keputusan).
+
+### Aturan pencatatan perubahan
+Setiap perubahan, sekecil apa pun, wajib melewati empat langkah ini sebelum dianggap selesai:
+1. **Dokumen relevan diperbarui.** Keputusan dan status task di dokumen ini, kontrak di `SPEC.md`, kebutuhan di `PRD.md`, cara pakai di `README.md`.
+2. **`docs/CHANGELOG.md` diisi.** Entri di bawah tanggal hari itu: apa yang berubah, di file mana, dan alasannya.
+3. **Commit dan push ke GitHub** dengan pesan format `tipe(area): ringkasan` (contoh: `feat(server): reroute uses remaining budget`, `docs: close PRD open questions`). Tipe: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`. Tes dan typecheck harus lulus sebelum commit kode.
+4. **Catatan Obsidian proyek diperbarui** (`04 - Projects Knowledge Base/Tech League 2026 - ReRoute.md`, berisi status dan ringkasan perubahan) dan satu baris ditambahkan ke `07 - Timeline & Project History/Changelog & Activity History.md`. Langkah ini dilakukan di mesin Gilank karena vault-nya lokal.
 
 ## 1. Masalah yang diselesaikan
 Albird Maps membantu komuter menyisipkan 0 sampai 3 singgahan di perjalanan A ke B tanpa melewati batas telat yang ia tentukan. Agen AI menyusun usulan, guard di kode memeriksanya, dan rute baru hanya aktif setelah pengguna setuju.
