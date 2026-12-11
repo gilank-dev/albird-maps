@@ -99,8 +99,8 @@ Temuan diurutkan dari yang paling berbahaya. Kolom "Task" menunjukkan di mana so
 Status: [x] selesai, [ ] belum.
 
 **[ ] Task 0: Repo dan administrasi (Gilank, 12 Des)**
-- Hapus `mobile/.git` (setelah izin), `git init` di root, `.gitignore` root sudah ada.
-- Buat repo GitHub publik, lisensi MIT, push pertama.
+- [x] Repo publik https://github.com/gilank-dev/albird-maps (branch `main`, lisensi MIT, akhiran baris LF via `.gitattributes`). `mobile/.git` templat sudah dihapus. Commit memakai `gilankdev@gmail.com`.
+- [x] PDF guidebook tidak ikut repo. Nomor HP contact person panitia dihapus dari dokumen publik.
 - Daftar reguler di dashboard (batas 4 Jan), konfirmasi templat sampul ke CP.
 - Demo: repo publik terbuka dari browser incognito, `server/` dan `mobile/` terlihat.
 
@@ -213,7 +213,6 @@ Status: [x] selesai, [ ] belum.
 ## 8. Hal yang masih dibutuhkan dari tim
 | Item | Untuk task | Pemilik |
 |---|---|---|
-| Izin menghapus `mobile/.git` | 0 | Gilank |
 | API key Gemini resmi (disimpan di `server/.env`, tidak dikirim di chat) | 6 | Gilank |
 | Base URL 9router dan nama model (opsional) | 6 | Gilank |
 | OS VPS, Docker, jenis reverse proxy, subdomain final | 8 | Gilank |
