@@ -12,6 +12,11 @@ Gilank menilai app v1 fiturnya minim, tampilannya kurang menarik, dan tidak miri
 ### Checkpoint sebelum perencanaan ulang
 - Commit `63ad23d`: hasil kerja Antigravity (server Task 5b, 6, 7 dan app v1 Task 9 sampai 15 sebagian) di-commit apa adanya sebagai titik awal. Server 100 tes lulus, mobile 24 tes lulus, typecheck keduanya bersih. Tidak ada secret di commit.
 
+### Pencocokan dengan ekspor Stitch
+- Antigravity mengekspor 11 layar Stitch `3015955218925319842` ke `design/stitch/` (belum di-commit, masih dikerjakan Antigravity). Struktur layarnya cocok dengan rencana v2.
+- Tabel keputusan ditambahkan di `IMPLEMENTATION_PLAN.md` bagian 1: rating berlabel "Google Maps" diganti rating komunitas (data Google Places berbayar dan lisensinya tidak mengizinkan), klaim "Booking terkirim via n8n" dihapus (tidak ada integrasi nyata), harga dan total belanja hanya bila ada datanya, batas tetap dalam menit, moda Transit tidak dipakai, peta offline dan bahasa EN jadi P2. Diadopsi: sub-tab UMKM Lokal di Social (P0), lencana, gaya jelajah, prioritas berteduh, "Utamakan usaha lokal" (P1), pengingat 100 m (P1), tombol Ulangi di Jurnal (P0).
+- `DESIGN_BRIEF.md`: rujukan Stitch diperbarui, larangan label Google Maps/booking/total belanja, layar S0 UMKM Lokal.
+
 ### Dokumen
 - **`docs/IMPLEMENTATION_PLAN.md` revisi 3 (ditulis ulang):**
   - Alasan perencanaan ulang dan sumber skema awal (bagian 1).
@@ -23,7 +28,7 @@ Gilank menilai app v1 fiturnya minim, tampilannya kurang menarik, dan tidak miri
   - Guardrail berlapis sesuai konsep sketsa (bagian 7) dan guard baru `PLACE_REPORTED_CLOSED`.
   - Model data SQLite (bagian 8), matriks kepatuhan lomba (bagian 9), peta rubrik (bagian 10).
   - Task fase 2: Task 20 sampai 38 (bagian 11), naskah video 2:40 (bagian 12), jadwal (bagian 13), risiko (bagian 14), kebutuhan dari tim (bagian 15), log keputusan (bagian 16).
-- **`docs/DESIGN_BRIEF.md` (baru):** brief desain v2 untuk Antigravity: rujukan wajib (Stitch `3015955218925319842`, sketsa, maskot, audit anti-slop), karakter visual, aturan wajib, daftar 45 layar (onboarding, Maps, Social, Jurnal, Akun), state wajib, dan keluaran yang diminta.
+- **`docs/DESIGN_BRIEF.md` (baru):** brief desain v2 untuk Antigravity: rujukan wajib (Stitch `3015955218925319842`, sketsa, maskot, audit anti-slop), karakter visual, aturan wajib, daftar 46 layar (onboarding, Maps, Social, Jurnal, Akun), state wajib, dan keluaran yang diminta.
 - **`docs/PRD.md` versi 2.0:** ringkasan produk diperluas (4 tab dan cara fitur pendukung memperkuat inti agen), sasaran tambahan 6 sampai 8, non-goals ditulis ulang (sosial terbatas, login hanya Google, tanpa akses kontak, tanpa layanan berbayar), FR-08 sampai FR-15 baru (onboarding dan login Google, Maps harian, Tanya Albird + guardrail, ulasan dan laporan kondisi, Social, Jurnal, Akun dan privasi, moderasi admin), struktur layar v2, dan dependensi baru.
 - **`docs/SPEC.md`:** bagian 10 baru berisi kontrak API v2 yang direncanakan (auth Google, akun, tempat, chat, komunitas, jurnal, social, admin), tipe baru, kode guard `PLACE_REPORTED_CLOSED`, tool ke-7 `get_place_signals`, dan env var baru. Penanda task lama `(5b)`, `(6)`, `(7)` di bagian 1 sampai 9 dihapus karena sudah dikodekan. "Di luar scope" diselaraskan.
 - **`README.md`:** tautan ke `DESIGN_BRIEF.md` dan status v2.

@@ -41,7 +41,24 @@ Masukan Gilank setelah melihat app v1 (11 Des):
 
 App v1 mengikuti PRD dan `DESIGN.md` v1 yang sengaja sempit (melarang login, feed sosial, dan navigasi bawah). Revisi ini membuka lingkup itu dengan tetap menjaga inti yang sudah kuat: agen dengan guard deterministik dan HITL.
 
-Catatan: isi layar Stitch `3015955218925319842` di dokumen ini diambil dari deskripsi di catatan Obsidian, karena Stitch butuh login. Task 20 meminta Antigravity mengekspor layarnya ke `design/stitch/` supaya implementasi bisa dicocokkan langsung.
+### Pencocokan dengan ekspor Stitch (`design/stitch/`, 11 layar ReRoute Yogyakarta)
+Antigravity sudah mengekspor 11 layar Stitch ke `design/stitch/` (HTML). Struktur layarnya cocok dengan rencana ini. Beberapa isi layar harus diubah karena bertentangan dengan syarat gratis atau aturan lomba, dan beberapa ide bagus diadopsi.
+
+| Isi layar Stitch | Keputusan | Alasan |
+|---|---|---|
+| Rating dan ulasan berlabel "Google Maps" (misalnya "4.8 (142) · Google Maps") | **Diganti** rating dan ulasan komunitas Albird sendiri | Data Google Places butuh billing dan lisensinya melarang ditampilkan di peta non-Google. Menampilkan label "Google Maps" tanpa datanya adalah pemalsuan data. |
+| "Booking terkirim via n8n · Terkonfirmasi" di gerbang HITL | **Tidak dipakai** | Tidak ada integrasi nyata dengan pedagang; klaim pemesanan palsu melanggar aturan pemalsuan data. Tombol HITL menjadi "Setujui & Mulai Navigasi". |
+| Harga (Rp10.000, "Belanja Rp92.000") | **Hanya bila ada datanya** (tag OSM atau isian komunitas); total belanja di Jurnal tidak dipakai | App tidak memproses pembayaran, jadi angka belanja akan karangan. |
+| Batas detour dalam persen (≤20%) | **Tetap dalam menit** (batas telat), persen boleh tampil sebagai info tambahan | Guard dan PRD memakai menit; komuter berpikir dalam menit terlambat. |
+| Moda Transit | **Tidak dipakai** | ORS tidak punya rute transportasi umum. |
+| "Simpan Peta Offline 24 MB" | **P2**, kemungkinan tidak dikerjakan | Peta offline di WebView MapLibre butuh kerja besar. |
+| Bahasa ID/EN | **P2** | Server sudah mendukung `locale`; teks app perlu diterjemahkan. |
+| Lencana penjelajah (Pejalan Pagi, Sahabat UMKM, Jaga Batas) | **Diadopsi, P1** | Murah dibuat dari data Jurnal, memperkuat cerita dampak. |
+| Gaya jelajah (Santai, Kuliner, Kriya, Cepat), "Prioritas berteduh saat hujan", "Hanya UMKM non-viral" | **Diadopsi, P1** sebagai preferensi agen | Masuk ke prompt dan filter tool. "Non-viral" diterjemahkan jujur menjadi "Utamakan usaha lokal", yaitu tempat tanpa tag `brand` OSM (bukan jaringan waralaba). |
+| Social berupa direktori UMKM lokal | **Diadopsi, P0**: tab Social punya dua sub-tab, **UMKM Lokal** (direktori + ulasan komunitas) dan **Teman** (feed, P1) | Menyambungkan sketsa (teman, posting) dengan Stitch (UMKM) dan narasi ekonomi digital di PRD. |
+| Pengingat 100 m sebelum singgahan | **Diadopsi, P1** | Notifikasi lokal, gratis. |
+| Tombol "Ulangi" rute di Jurnal | **Diadopsi, P0** | Membuat rencana baru dengan tujuan dan niat yang sama. |
+| Nama dan email contoh ("Nadia Pratama", Yogyakarta, Kyoto) | **Diganti** data sintetis koridor demo | Konsisten dengan seed demo; email contoh tidak boleh menyerupai alamat nyata. |
 
 ## 2. Syarat mutlak dari Gilank dan cara memenuhinya
 | Syarat | Cara memenuhi |
@@ -72,6 +89,8 @@ Prioritas: **P0** wajib ada sebelum freeze, **P1** dikerjakan setelah semua P0 h
 | AI | Guardrail input, AI, guardrail output, ditolak, laporan admin | P0 | Guardrail berlapis (bagian 7). Penolakan tampil di audit log dan masuk log admin. |
 | AI | Admin log, ringkasan, rekomendasi, report | P1 | Layar Admin untuk email terdaftar, dan ringkasan harian lewat n8n ke Telegram. |
 | Social | Review, catatan, foto | P0 | Ulasan tempat (rating, teks, foto) dan laporan kondisi (TUTUP, STOK HABIS, RAMAI, INFO SALAH). Dipakai agen sebagai sinyal. |
+| Social | Direktori UMKM lokal (dari Stitch) | P0 | Sub-tab "UMKM Lokal": tempat usaha lokal di sekitar dengan rating komunitas dan filter kategori. |
+| Akun | Lencana, gaya jelajah, preferensi agen (dari Stitch) | P1 | Lencana dari data Jurnal; gaya jelajah, berteduh saat hujan, dan "Utamakan usaha lokal" diteruskan ke agen. |
 | Social | Postingan, komentar | P1 | Feed teman dan kota, posting teks + foto + tag tempat/rute, suka, komentar, laporkan. |
 | Social | Teman, tambah teman | P1 | Lewat `@username` dan kode QR. **Tidak** membaca kontak HP (data pribadi orang lain). |
 | Social | Share lokasi 10 mnt, 30 mnt, 24 jam | P1 | Ke teman tertentu, bisa dihentikan kapan saja, saat app terbuka atau navigasi berjalan. |
@@ -97,7 +116,8 @@ App utama (navigasi bawah 4 tab, avatar Google di tab Akun)
              bottom sheet "Di sekitarmu", kartu tempat, detail tempat,
              Tanya Albird (chat teks/suara) dan alur agen:
              Rencana -> Albird lagi nyari -> Setuju sama rutenya? -> Jalan -> Tiba
-  Social   : feed, buat posting, detail posting + komentar, teman, QR, share lokasi
+  Social   : sub-tab UMKM Lokal (direktori + ulasan komunitas) dan Teman (feed, posting,
+             komentar, teman, QR, share lokasi)
   Jurnal   : timeline perjalanan, detail perjalanan, statistik + grafik, ekspor GPX
   Akun     : profil, tempat & rute favorit, preferensi, tema, privasi & keamanan,
              bantuan (Docs, FAQ, Support), feedback, tentang, admin (khusus admin), logout
@@ -226,7 +246,8 @@ Status: [x] selesai, [ ] belum. Pemilik "Kiro" = agen kode, "AG" = Antigravity.
 ### Fase 2 (v2)
 
 **[ ] Task 20: Desain v2 (AG, 12 sampai 14 Des)**
-- Ekspor layar Stitch `3015955218925319842` ke `design/stitch/` (PNG + HTML bila ada).
+- [x] Ekspor layar Stitch `3015955218925319842` ke `design/stitch/` (11 HTML, tanpa PNG karena API Stitch tidak mengembalikan screenshot per layar). Belum di-commit, menunggu Antigravity selesai.
+- Terapkan keputusan di tabel "Pencocokan dengan ekspor Stitch" (bagian 1) saat membuat layar baru.
 - Tulis ulang `DESIGN.md` v2 mengikuti `DESIGN_BRIEF.md`: 4 tab, peta penuh, bottom sheet, mode gelap navigasi, cahaya ambient, daftar layar lengkap.
 - Demo: Gilank menyetujui `DESIGN.md` v2 dan 20+ layar Stitch.
 
@@ -335,7 +356,6 @@ Aturan prioritas: bila sampai 24 Des Task 21 sampai 29 belum hijau, Task 32 dan 
 | API key Gemini (di `server/.env`, jangan dikirim di chat) | 22, 26 | Gilank |
 | API key ORS | 7, 25 | Sabiyo |
 | Bot Telegram untuk alert n8n | 33 | Gilank |
-| Ekspor layar Stitch `3015955218925319842` | 20 | Gilank lewat Antigravity |
 | Koridor demo dan data seed fiktif | 35 | Javier |
 | Nama tim (sketsa: "Reverse Engineer"?) dan nama ketua | 23, 37 | Gilank |
 

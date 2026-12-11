@@ -5,7 +5,7 @@ Tujuan: mengganti `DESIGN.md` v1 (satu alur, tanpa navigasi bawah) dengan `DESIG
 Dibuat 11 Des 2026 dari `IMPLEMENTATION_PLAN.md` revisi 3.
 
 ## 1. Rujukan wajib
-1. **Google Stitch project `3015955218925319842`** (UI kit 11 layar ReRoute). Ini contoh tampilan yang diinginkan. Ekspor semua layarnya ke `design/stitch/` (PNG, dan HTML bila tersedia) supaya agen kode bisa mencocokkan.
+1. **Google Stitch project `3015955218925319842`** (UI kit 11 layar ReRoute). Ini contoh tampilan yang diinginkan. Sudah diekspor ke `design/stitch/` (11 HTML). Ikuti tata letak dan gayanya, tetapi terapkan tabel "Pencocokan dengan ekspor Stitch" di `IMPLEMENTATION_PLAN.md` bagian 1 (rating Google Maps diganti rating komunitas, tanpa klaim booking, batas dalam menit, tanpa moda Transit, nama contoh sintetis).
 2. **Sketsa papan tulis `scratch.png`** di root workspace: alur layar (welcome, main page, login blur), fitur per tab, dan tangkapan layar referensi navigasi gelap gaya Google Maps serta layar "Mau ke mana, Gilang?" dengan chip kategori.
 3. **Maskot dan ikon:** `assets/mascot/mascot-reference.jpg`, `assets/mascot/app-icon-reference.jpg`.
 4. **Temuan audit desain v1:** `anti-slop/audit-001-2026-12-11.md`. Semua temuan HIGH (aritmetika menit, chip terpotong, target sentuh, fokus, teks debug di peta) tidak boleh terulang.
@@ -26,6 +26,7 @@ Dibuat 11 Des 2026 dari `IMPLEMENTATION_PLAN.md` revisi 3.
 - Semua contoh data di layar fiktif: nama orang, posting, ulasan, foto, dan tempat memakai nama sintetis (contoh: `Albird Demo`, `Bubur Ayam Pak Contoh`, `SPBU Contoh 34.000`). Tidak ada wajah atau koordinat rumah nyata.
 - Angka di mockup harus benar secara aritmetika (tambahan rute + waktu mampir = total; total tidak melebihi batas).
 - Jam buka: tampil apa adanya dari data, atau label "Jam buka belum terverifikasi".
+- Jangan menampilkan label "Google Maps" pada rating atau ulasan, klaim pemesanan/booking, atau total belanja. App tidak punya data itu.
 
 ## 4. Struktur dan daftar layar
 Navigasi bawah 4 tab: **Maps | Social | Jurnal | Akun** (tab Akun memakai foto profil Google bulat).
@@ -66,7 +67,8 @@ Navigasi bawah 4 tab: **Maps | Social | Jurnal | Akun** (tab Akun memakai foto p
 ### Social
 | # | Layar | Isi utama |
 |---|---|---|
-| S1 | Feed | Tab Teman / Kota, kartu posting (teks, foto, tag tempat atau rute), suka, komentar. |
+| S0 | UMKM Lokal (sub-tab default) | Direktori usaha lokal sekitar (rujukan Stitch layar 06): chip kategori, kartu tempat dengan rating komunitas, kutipan ulasan, jarak dari jalur, state kosong. |
+| S1 | Feed (sub-tab Teman) | Kartu posting (teks, foto, tag tempat atau rute), suka, komentar. |
 | S2 | Buat posting | Teks, foto, tag tempat/rute, peringatan konten. |
 | S3 | Detail posting | Komentar, laporkan. |
 | S4 | Teman | Daftar teman, permintaan masuk, cari `@username`, kode QR saya, pindai QR. |
