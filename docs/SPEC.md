@@ -114,13 +114,13 @@ type LatLng = { lat: number; lng: number };
 type Mode = "driving-car" | "cycling-regular" | "foot-walking";
 type Place = { id: string; name: string; category: string; location: LatLng; address?: string; openingHours?: string };
 type RouteStep = { instruction: string; distanceM: number; durationS: number; name?: string; location: LatLng };
-type RouteSource = "ors" | "fallback" | "mock"; // (5b)
+type RouteSource = "ors" | "osrm" | "fallback" | "mock";
 type RouteSummary = {
   distanceM: number; durationS: number;
   geometry: [number, number][];   // pasangan [lat, lng]
   steps: RouteStep[];
   legDurationsS: number[];        // durasi tiap leg antar waypoint (detik); kosong bila tidak diketahui
-  source: RouteSource;            // (5b)
+  source: RouteSource;
 };
 type PlanStop = { place: Place; etaS: number; dwellS: number; reason: string };
 type Plan = {
@@ -135,7 +135,8 @@ type PlanStatus = "planning" | "awaiting_approval" | "approved" | "rejected" | "
 
 ## 7. Mode operasi
 - **Live:** `MOCK_PROVIDERS=0`. Wajib ada key ORS dan key LLM. Server menolak start bila salah satu kosong.
-- **Mock:** `MOCK_PROVIDERS=1`. Rute, geocode, dan POI sintetis deterministik. LLM tetap Gemini bila `LLM_API_KEY` diisi. Perencana kata kunci (`heuristic`) hanya aktif di mode mock tanpa key, untuk pengembangan, dan selalu terlihat di `/api/health`.
+- **Dev Data Terbuka:** `MOCK_PROVIDERS=1` + `DEV_OPEN_PROVIDERS=1`. Menggunakan jalan dan instruksi nyata OSRM, geocode Photon/Nominatim, POI Overpass, dan cuaca Open-Meteo tanpa API key; LLM memakai Gemini bila `LLM_API_KEY` tersedia atau `heuristic`.
+- **Mock:** `MOCK_PROVIDERS=1` (`DEV_OPEN_PROVIDERS=0`). Rute, geocode, dan POI sintetis deterministik. LLM tetap Gemini bila `LLM_API_KEY` diisi. Perencana kata kunci (`heuristic`) hanya aktif di mode mock/dev tanpa key, dan selalu terlihat di `/api/health`.
 - **Tes:** LLM skrip dan provider mock.
 - **Simulasi GPS di app:** menggerakkan posisi di sepanjang geometri rute supaya demo dan video tidak bergantung gerakan fisik.
 
@@ -144,9 +145,10 @@ type PlanStatus = "planning" | "awaiting_approval" | "approved" | "rejected" | "
 |---|---|---|
 | `PORT` | `8787` | |
 | `HOST` | `127.0.0.1` | `0.0.0.0` di dalam Docker. |
-| `MOCK_PROVIDERS` | `1` | `0` untuk live. |
-| `TRUSTED_PROXY_HOPS` (5b) | `1` | Jumlah proxy di depan server. |
-| `DATA_DIR` (5b) | `./data` | Lokasi snapshot rencana. |
+| `MOCK_PROVIDERS` | `1` | `0` untuk live (ORS + LLM). |
+| `DEV_OPEN_PROVIDERS` | `0` | `1` untuk rute OSRM + geocode Photon/Nominatim + Overpass + Open-Meteo tanpa key saat dev. |
+| `TRUSTED_PROXY_HOPS` | `1` | Jumlah proxy di depan server. |
+| `DATA_DIR` | `./data` | Lokasi snapshot rencana JSON atomik. |
 | `ORS_API_KEY` (7) | | Wajib di mode live. |
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (6) | | Endpoint utama, misalnya `https://generativelanguage.googleapis.com/v1beta/openai/`. |
 | `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL` (6) | | Opsional, misalnya 9router. |

@@ -7,6 +7,9 @@ export const MAX_STOPS = 3;
 export const DESTINATION_TOLERANCE_M = 200;
 export const MAX_ROUTE_RATIO = 2;
 
+export const FALLBACK_ROUTE_WARNING =
+  "Rute memakai estimasi garis lurus cadangan karena penyedia rute utama tidak tersedia.";
+
 /** Server-owned session state. Nothing here comes from the LLM. */
 export type GuardContext = {
   origin: LatLng;
@@ -24,7 +27,8 @@ export type GuardFailureCode =
   | "UNKNOWN_STOP"
   | "DESTINATION_MISMATCH"
   | "ROUTE_TOO_LONG"
-  | "OVER_BUDGET";
+  | "OVER_BUDGET"
+  | "ROUTE_SOURCE_MISMATCH";
 
 export type GuardStop = { place: Place; etaS: number; dwellS: number };
 
@@ -51,6 +55,13 @@ const fail = (code: GuardFailureCode, message: string, details?: Record<string, 
   details ? { ok: false, code, message, details } : { ok: false, code, message };
 
 const minutes = (s: number) => Math.round(s / 60);
+
+/** Round required delay up to the next 5-minute increment, capped at 60 min (omitted if > 60). */
+export function computeSuggestedBudgetMin(delayS: number): number | undefined {
+  const rounded = Math.ceil(delayS / 60 / 5) * 5;
+  const clamped = Math.max(5, rounded);
+  return clamped <= 60 ? clamped : undefined;
+}
 
 function endOf(route: RouteSummary): LatLng | undefined {
   const last = route.geometry[route.geometry.length - 1];
@@ -124,7 +135,8 @@ export async function validatePlan(
   if (stopIds.length === 0) {
     const mismatch = checkDestination(ctx, ctx.baseRoute);
     if (mismatch) return mismatch;
-    return { ok: true, route: ctx.baseRoute, stops: [], delayS: 0, extraDistanceM: 0, warnings: [] };
+    const warnings = ctx.baseRoute.source === "fallback" ? [FALLBACK_ROUTE_WARNING] : [];
+    return { ok: true, route: ctx.baseRoute, stops: [], delayS: 0, extraDistanceM: 0, warnings };
   }
 
   const base = ctx.baseRoute;
@@ -138,6 +150,13 @@ export async function validatePlan(
 
   const mismatch = checkDestination(ctx, route);
   if (mismatch) return mismatch;
+
+  if (route.source !== base.source) {
+    return fail(
+      "ROUTE_SOURCE_MISMATCH",
+      `Sumber rute berbeda (dasar: ${base.source}, usulan: ${route.source}). Selisih durasi tidak dapat dibandingkan secara konsisten.`,
+    );
+  }
 
   if (route.durationS > MAX_ROUTE_RATIO * base.durationS) {
     return fail(
@@ -153,25 +172,32 @@ export async function validatePlan(
   const delayS = routeDeltaS + dwellS;
 
   if (delayS > ctx.detourBudgetS) {
+    const suggested = computeSuggestedBudgetMin(delayS);
     return fail(
       "OVER_BUDGET",
-      `Tambahan ${minutes(delayS)} mnt (rute +${minutes(routeDeltaS)} mnt, singgah ~${minutes(dwellS)} mnt) melebihi batas ${minutes(ctx.detourBudgetS)} mnt. Kurangi singgahan atau pilih kategori yang lebih singkat/lebih dekat ke jalur.`,
+      `Tambahan ${minutes(delayS)} mnt (rute +${minutes(routeDeltaS)} mnt, singgah ~${minutes(dwellS)} mnt) melebihi batas ${minutes(ctx.detourBudgetS)} mnt.${
+        suggested ? ` Naikkan batas ke ${suggested} mnt atau kurangi singgahan.` : " Kurangi singgahan atau pilih tempat yang lebih singkat/dekat."
+      }`,
       {
         delayS: Math.round(delayS),
         routeDeltaS: Math.round(routeDeltaS),
         dwellS,
         budgetS: ctx.detourBudgetS,
+        ...(suggested !== undefined ? { suggestedBudgetMin: suggested } : {}),
       },
     );
   }
 
   const etas = stopEtas(route, places, dwells);
+  const warnings = places.filter((p) => !p.openingHours).map((p) => `${p.name}: jam buka belum terverifikasi`);
+  if (route.source === "fallback") warnings.push(FALLBACK_ROUTE_WARNING);
+
   return {
     ok: true,
     route,
     stops: places.map((place, i) => ({ place, etaS: etas[i]!, dwellS: dwells[i]! })),
     delayS,
     extraDistanceM: route.distanceM - base.distanceM,
-    warnings: places.filter((p) => !p.openingHours).map((p) => `${p.name}: jam buka belum terverifikasi`),
+    warnings,
   };
 }

@@ -81,3 +81,25 @@ All color pairings below have been verified against WCAG 2.2 AA contrast thresho
 - No white text on `#FF4F4A` mascot red (fails WCAG AA); always use `#C92A25` for white-text primary buttons.
 - No AI marketing buzzwords ("AI Powered", "Next-Gen", "Seamless", "Revolutionary") or generic CTAs ("Get Started", "Learn More").
 - No fabricated user data, real PII coordinates, or fake opening hours (display `"Jam buka belum terverifikasi"` when OSM `opening_hours` is absent; use synthetic corridor names like `Bubur Ayam Pak Contoh`, `SPBU Contoh 34.000`, `Kampus IPB Dramaga`).
+
+---
+
+## 8. Stitch Project Reference
+
+- **Stitch Project URL:** [Albird Maps - Android Commuter Navigation](https://stitch.withgoogle.com/projects/16373864696952141788)
+- **Project ID:** `16373864696952141788`
+- **Design System Asset ID:** `assets/7921633654262535137` (`Albird Maps - Warm Tactile Cartography`)
+
+| # | Screen Title | Screen ID | Role |
+|---|---|---|---|
+| 01 | `01 - Layar Utama & Empty State (Mau ke mana?)` | `575067d66189466b9bab333d8205ebd1` | Empty state, origin & destination picker |
+| 02 | `02 - Layar Rencana Terisi (Tujuan Terkunci & Form Niat)` | `2c7dc8466a724140bbc8f0489575358f` | Locked destination chip, mode, budget, intent form |
+| 03 | `03 - Layar Agen Bekerja (Live Audit Log & Guard Correction)` | `dd7efc8802c143d2902ca10be752d00b` | Live audit log & deterministic `OVER_BUDGET` retry |
+| 04 | `04 - Layar Persetujuan HITL (Setuju sama rutenya?)` | `09f2efc6543f48bf8a83d036c8cec000` | Hero HITL gate, dashed vs solid route, Meteran Budget |
+| 05 | `05 - Sheet Tolak & Revisi (HITL Feedback)` | `910ce505213047009494e8daf0d537a7` | Rejection chips & revision notes (`0..300` chars) |
+| 06 | `06 - Persetujuan 0 Singgahan (Saran Budget Guard)` | `4bc335ab6e7c49bd8500c159561e6755` | Zero-stop fallback & server `suggestedBudgetMin` CTA |
+| 07 | `07 - Navigasi Aktif & Mode Simulasi GPS (Jalan)` | `90cca116dbd545649d502af5b108973e` | Turn-by-turn banner, GPS simulation bar (`1x/5x/15x`) |
+| 08 | `08 - Deteksi Keluar Jalur (Off-Route Reroute HITL Gate)` | `406f5c9bf0f44a35b6cd23d10929970f` | Non-destructive off-route reroute approval gate |
+| 09 | `09 - Layar Tiba di Tujuan & Ringkasan Perjalanan (Tiba)` | `8bc76ca0edeb45d0b7209816cb50130c` | Arrival confirmation & Destination Lock summary |
+| 10 | `10 - Layar Error State (Gangguan Jaringan & Fallback GPS Manual)` | `f998b8680b454a099d68ef12c37ed0ef` | Network error recovery & manual map origin fallback |
+

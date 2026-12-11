@@ -29,6 +29,7 @@ function straightRouter(opts: { endOverride?: LatLng } = {}): RouteProvider & { 
         geometry: pts.map((p) => [p.lat, p.lng] as [number, number]),
         steps: [],
         legDurationsS: legs,
+        source: "mock",
       };
     },
   };

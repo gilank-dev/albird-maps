@@ -4,6 +4,8 @@ export type ToolCall = {
   id: string;
   name: string;
   arguments: Record<string, unknown>;
+  /** Opaque provider metadata (e.g. Gemini extra_content / thought signature) echoed back verbatim. */
+  providerMeta?: Record<string, unknown>;
 };
 
 export type LlmMessage =

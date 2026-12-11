@@ -41,6 +41,10 @@ async function ensureBaseRoute(env: ToolEnv): Promise<RouteSummary> {
   if (!s.baseRoute) {
     s.baseRoute = await env.providers.routes.route([s.origin, s.destination.location], s.mode);
   }
+  if (s.reroute && !s.reroute.budgetComputed) {
+    s.detourBudgetS = Math.max(0, Math.round(s.reroute.deadlineS - s.reroute.elapsedS - s.baseRoute.durationS));
+    s.reroute.budgetComputed = true;
+  }
   return s.baseRoute;
 }
 
@@ -95,10 +99,15 @@ export const TOOLS = [
     schema: z.object({}),
     async run(_args, env) {
       const r = await ensureBaseRoute(env);
+      const s = env.session;
       return {
         ok: true,
-        result: { distance_km: km(r.distanceM), duration_min: min(r.durationS) },
-        summary: `Rute dasar ${km(r.distanceM)} km, ${min(r.durationS)} mnt`,
+        result: {
+          distance_km: km(r.distanceM),
+          duration_min: min(r.durationS),
+          ...(s.reroute ? { remaining_budget_min: min(s.detourBudgetS) } : {}),
+        },
+        summary: `Rute dasar ${km(r.distanceM)} km, ${min(r.durationS)} mnt (${r.source})`,
       };
     },
   }),
@@ -126,6 +135,17 @@ export const TOOLS = [
     }),
     async run(args, env) {
       const base = await ensureBaseRoute(env);
+      if (env.session.reroute) {
+        return {
+          ok: false,
+          result: {
+            error: "reroute_locked",
+            message: "Saat rute ulang, tidak boleh menambah tempat baru. Gunakan hanya kandidat tersisa.",
+            remaining_candidates: [...env.session.candidates.values()].map((p) => candidateView(p, base)),
+          },
+          summary: "Pencarian tempat baru dinonaktifkan saat rute ulang",
+        };
+      }
       const places = await env.providers.places.alongRoute(base.geometry, args.category, {
         corridorM: CORRIDOR_M,
         max: args.max_results ?? 5,
@@ -144,6 +164,17 @@ export const TOOLS = [
     schema: z.object({ query: z.string().trim().min(2).max(120) }),
     async run(args, env) {
       const base = await ensureBaseRoute(env);
+      if (env.session.reroute) {
+        return {
+          ok: false,
+          result: {
+            error: "reroute_locked",
+            message: "Saat rute ulang, tidak boleh menambah tempat baru. Gunakan hanya kandidat tersisa.",
+            remaining_candidates: [...env.session.candidates.values()].map((p) => candidateView(p, base)),
+          },
+          summary: "Geocode tempat baru dinonaktifkan saat rute ulang",
+        };
+      }
       const places = (await env.providers.geocode.search(args.query, midpoint(base, env.session.origin))).slice(0, GEOCODE_MAX);
       for (const p of places) env.session.candidates.set(p.id, p);
       return {
@@ -187,6 +218,9 @@ export const TOOLS = [
       const reasonById = new Map(args.stop_ids.map((id, i) => [id, args.reasons?.[i]]));
       const warnings = [...g.warnings];
       if (s.weather?.isRaining) warnings.push(`Cuaca di jalur: ${s.weather.summary}`);
+      if (s.reroute && s.detourBudgetS === 0) {
+        warnings.push("Sudah melewati batas tiba awal");
+      }
       const plan: Plan = {
         id: s.id,
         mode: s.mode,
@@ -205,6 +239,7 @@ export const TOOLS = [
         extraDistanceM: g.extraDistanceM,
         summary: args.summary,
         warnings,
+        ...(s.reroute ? { rerouteOf: s.reroute.fromPlanId } : {}),
       };
       return {
         ok: true,

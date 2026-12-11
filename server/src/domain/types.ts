@@ -20,6 +20,8 @@ export type RouteStep = {
   location: LatLng;
 };
 
+export type RouteSource = "ors" | "osrm" | "fallback" | "mock";
+
 /** geometry is [lat, lng] pairs. */
 export type RouteSummary = {
   distanceM: number;
@@ -28,6 +30,7 @@ export type RouteSummary = {
   steps: RouteStep[];
   /** Duration of each leg between consecutive waypoints, in seconds. */
   legDurationsS: number[];
+  source: RouteSource;
 };
 
 export type PlanStop = {
@@ -50,6 +53,7 @@ export type Plan = {
   extraDistanceM: number;
   summary: string;
   warnings: string[];
+  rerouteOf?: string;
 };
 
 export type AuditKind = "intent" | "tool_call" | "tool_result" | "guard" | "agent" | "gate";
@@ -62,7 +66,7 @@ export type AuditEntry = {
   text: string;
 };
 
-export type PlanStatus = "planning" | "awaiting_approval" | "approved" | "rejected" | "failed";
+export type PlanStatus = "planning" | "awaiting_approval" | "approved" | "rejected" | "failed" | "superseded";
 
 export type PlanRequest = {
   origin: LatLng;
@@ -71,11 +75,14 @@ export type PlanRequest = {
   detourBudgetMin: number;
   intent: string;
   locale?: "id" | "en";
+  revisionNote?: string;
 };
 
 /** Body of POST /api/plans for a reroute: destination, mode and budget are inherited server-side. */
 export type RerouteRequest = {
   origin: LatLng;
   rerouteFromPlanId: string;
+  visitedStopIds?: string[];
+  elapsedS?: number;
   locale?: "id" | "en";
 };

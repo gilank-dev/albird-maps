@@ -77,7 +77,7 @@ function mockRoute(waypoints: LatLng[], mode: Mode): RouteSummary {
   geometry.push([end.lat, end.lng]);
   steps.push({ instruction: "Tiba di tujuan", distanceM: 0, durationS: 0, location: end });
   const durationS = legDurationsS.reduce((x, y) => x + y, 0);
-  return { distanceM, durationS, geometry, steps, legDurationsS };
+  return { distanceM, durationS, geometry, steps, legDurationsS, source: "mock" };
 }
 
 const NAMES: Record<PoiCategory, string[]> = {

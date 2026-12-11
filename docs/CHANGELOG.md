@@ -4,6 +4,25 @@ Semua perubahan proyek dicatat di sini, terbaru di atas. Setiap entri menyebut a
 
 Repo: https://github.com/gilank-dev/albird-maps
 
+## 2026-12-11 (Lanjutan)
+
+### Server Hardening, LLM & Provider Terbuka Nyata (Task 5b, 6, 7; 99/99 tes lulus)
+- **Task 5b (`src/domain/types.ts`, `src/domain/guard.ts`, `src/tools/`, `src/store/plans.ts`, `src/app.ts`):**
+  - Menambahkan `RouteSource` (`"ors" | "osrm" | "fallback" | "mock"`), validasi `ROUTE_SOURCE_MISMATCH`, saran `suggestedBudgetMin` kelipatan 5 menit di `OVER_BUDGET`, serta peringatan otomatis untuk rute `fallback`.
+  - Validasi UUID v4 `X-Device-Id`, ekstraksi IP berbasis `TRUSTED_PROXY_HOPS` (`getConnInfo` fallback), serta pembatasan 1 rencana aktif & rate limit terpisah per perangkat dan per IP.
+  - Aturan reroute lengkap: hanya singgahan yang belum dikunjungi, pencarian baru ditolak (`reroute_locked`), sisa budget dihitung server (`deadlineS - elapsedS - baseDurationS`), rencana asal menjadi `superseded` saat reroute disetujui, plus `?since=<n>` & `auditTotal`.
+  - Snapshot JSON atomik di `DATA_DIR` (`plans-snapshot.json`) dengan recovery saat start (rencana `planning` yang terputus ditandai `failed`).
+- **Task 6 (`src/agent/llm.ts`, `src/agent/openai-llm.ts`, `src/agent/heuristic.ts`, `src/agent/prompt.ts`):**
+  - Implementasi `OpenAiCompatibleLlm` untuk Gemini resmi / cadangan 9router dengan round-trip `extra_content` (thought signature), sanitasi `$schema`, serta lock endpoint setelah panggilan pertama sukses.
+  - Upgrade `HeuristicLlm` dev agar memahami budget makan < 30 mnt (`fast_food`), nama tempat spesifik (`geocode_place`), `revisionNote`, dan `reroute`.
+- **Task 7 (`src/providers/cache.ts`, `fallback.ts`, `weather.ts`, `overpass.ts`, `ors.ts`, `open-dev.ts`, `index.ts`):**
+  - Adaptor OpenRouteService, Overpass API (dengan mirror fallback `maps.mail.ru` + `overpass.kumi.systems`), Open-Meteo, plus mode dev data terbuka (`DEV_OPEN_PROVIDERS=1`) memakai OSRM + Photon/Nominatim agar HP dapat menguji jalan nyata, POI OSM nyata, dan cuaca nyata tanpa key berbayar.
+
+### Mobile Navigasi Penuh, Reroute HITL Gate, Layar Tiba & Polish (Task 13a, 13b, 14, 15; 24/24 tes lulus)
+- **Task 13a (`mobile/src/nav/geo.ts`, `mobile/src/nav/engine.ts`):** Engine navigasi murni (interpolasi polilin, pembagian jalur selesai/sisa, pelacak instruksi belok `getCurrentStep`, auto-tandai singgahan <= 50 m, tiba <= 50 m, dan detektor keluar jalur Temuan 11: abaikan akurasi > 50 m, picu 3x > 60 m, pulih < 40 m).
+- **Task 13b & 14 (`mobile/src/app/navigate/[planId].tsx`):** Banner manuver Charcoal Plum, peta aktif WebView (`setUserPosition` rotasi SVG chevron + status singgahan hijau), Simulasi GPS `1x / 5x / 15x`, sakelar GPS Asli/Simulasi, tombol uji `Simulasikan Keluar Jalur`, dan gerbang HITL reroute non-destruktif beserta fallback 404 jujur.
+- **Task 15 & Polish (`mobile/src/app/arrived/[planId].tsx`, `mobile/src/components/Icons.tsx`, `app.json`, `index.tsx`, `planning/[planId].tsx`, `approval/[planId].tsx`):** Layar Tiba dengan status ketepatan budget dan ringkasan 3 baris, pustaka ikon vektor SVG, konfigurasi `expo-splash-screen` (`20/20 expo-doctor`), dan zero lint errors/warnings.
+
 ## 2026-12-11
 
 ### Proses kerja
@@ -58,5 +77,18 @@ Repo: https://github.com/gilank-dev/albird-maps
 - **`DESIGN.md` ditambahkan** (dibuat Gilank lewat Google Antigravity CLI, bukan oleh agen kode): design system "Warm Tactile Cartography" untuk Albird Maps. Isi: tema visual, palet warna dan peran, tipografi, gaya komponen, tata letak, gerak, dan daftar pantangan (misalnya teks putih di atas `#FF4F4A` dilarang, tombol utama memakai `#C92A25`). Menjadi acuan visual untuk Task 10, 11, 12, dan 15. Desain masih bisa berubah karena Antigravity masih bekerja; perubahan berikutnya dicatat di sini.
 - **Pembagian kerja:** Antigravity memegang desain (`DESIGN.md`, aset visual), agen kode memegang implementasi di `server/` dan `mobile/`. Kalau implementasi bertabrakan dengan `DESIGN.md` (misalnya kontras atau ukuran sentuh), yang diubah adalah `DESIGN.md`, lewat Gilank.
 
+### Mobile (Task 9, 9 tes lulus)
+- **Konfigurasi Expo SDK 58 & Expo Router:** `mobile/package.json` (`main: "expo-router/entry"`, skrip `typecheck`, `lint`, `test`, `sync-types`, `bundle-maplibre`), `mobile/app.json` (`Albird Maps`, slug `albird-maps`, `android.package: "id.albird.maps"`, plugin `expo-router` & `expo-font`), `mobile/tsconfig.json` (`strict`, `noUncheckedIndexedAccess`, alias `@/*`), `mobile/.env.example`, `mobile/eslint.config.js`, dan `mobile/vitest.config.ts`.
+- **Sinkronisasi tipe & bundle MapLibre lokal:** `mobile/scripts/sync-types.mjs` menyalin `server/src/domain/types.ts` ke `mobile/src/api/types.ts` (diverifikasi oleh `mobile/tests/types-sync.test.ts`); `mobile/scripts/bundle-maplibre.mjs` membundel `maplibre-gl@4.7.1` JS & CSS secara lokal ke `mobile/src/map/maplibre-bundle.ts` tanpa CDN.
+- **Tema & aset PNG asli Albird (`DESIGN.md` & `assets/mascot/`):** `mobile/src/theme/tokens.ts` (token palet WCAG AA, `Plus Jakarta Sans` + `JetBrains Mono`, radius, target sentuh 48 dp), ekstraksi aset PNG dari `assets/mascot/mascot-reference.jpg` & `app-icon-reference.jpg` ke `mobile/assets/` (`icon.png`, `splash-icon.png`, `android-icon-foreground.png`, `android-icon-background.png`, `android-icon-monochrome.png`, `albird-mascot.png`, `albird-pin.png`, `favicon.png`), `mobile/src/components/AlbirdPinIcon.tsx`, dan `mobile/src/components/AlbirdMascot.tsx`.
+- **Identitas perangkat & klien API:** `mobile/src/api/device-id.ts` (`X-Device-Id` UUID v4 persisten via `AsyncStorage`) dan `mobile/src/api/client.ts` (klien bertipe untuk `/api/health`, `/api/geocode`, `/api/plans`, `/approve`, `/reject`, `/cancel` dengan pesan error Bahasa Indonesia).
+- **Peta `<AlbirdMap>` & layar Task 9:** `mobile/src/map/types.ts`, `mobile/src/map/html.ts` (OpenFreeMap Liberty, handler `setRoutes`/`setPins`/`setUserPosition` via `window.__albirdReceive`), `mobile/src/map/AlbirdMap.tsx` (atribusi `© OpenStreetMap · OpenFreeMap` selalu terlihat + fallback muat ulang peta), serta `mobile/src/app/_layout.tsx` dan `mobile/src/app/index.tsx` (peta + banner status server langsung).
+
+### Mobile (Task 10 sampai 12, 18 tes lulus)
+- **Logika murni & state sesi (`mobile/src/plan/`):** `form.ts` (validasi form, toggle chip niat, batas `revisionNote` 300 karakter), `audit.ts` (pemetaan 6 kind + 6 tool `SPEC.md`, `mergeAuditEntries` mendukung polling `?since=` dan daftar penuh), `format.ts` (format durasi/jarak, `computeBudgetMeter`, `extractSuggestedBudgetMin` untuk guard `OVER_BUDGET`), serta `session-store.ts`.
+- **Task 10 (`src/app/index.tsx`):** Layar Rencana "Mau ke mana?" lengkap dengan GPS `expo-location` dan mode "Pilih di peta", pencarian tujuan debounce 400 ms menjadi chip gembok **Tujuan Terkunci**, 3 moda perjalanan, chip budget `10..45` berlabel "Sudah termasuk waktu mampir", chip niat + teks bebas, lampiran catatan revisi, serta CTA "Susun Rute Singgah".
+- **Task 11 (`src/app/planning/[planId].tsx`):** Layar Agen Bekerja dengan polling `700 ms`, timer berjalan, live Audit Log (ikon lolos dan baris merah penolakan guard `OVER_BUDGET`), peringatan > 30 detik + "Batalkan Pencarian", serta error state Bahasa Indonesia ("Coba Lagi" / "Ubah Rencana").
+- **Task 12 (`src/app/approval/[planId].tsx` & handoff `src/app/navigate/[planId].tsx`):** Peta perbandingan Rute Dasar (abu-abu putus-putus) vs Rute Usulan (merah solid + pin bernomor), **Meteran Budget** bersegmen, kartu singgahan (status `openingHours` verbatim atau "Jam buka belum terverifikasi"), modal jejak audit, state 0 singgahan dengan saran `suggestedBudgetMin` atau lanjut rute dasar, modal **Tolak & Revisi** dengan 4 chip cepat, serta tombol **"Setujui & Mulai Navigasi"** menuju layar awal navigasi.
+
 ### Belum dikerjakan (lihat IMPLEMENTATION_PLAN bagian 6)
-- Task 5b sampai 18. Task 6 butuh API key Gemini resmi, Task 7 butuh key ORS, Task 8 butuh detail VPS.
+- Task 5b sampai 8, serta Task 13a sampai 18. Task 6 butuh API key Gemini resmi, Task 7 butuh key ORS, Task 8 butuh detail VPS.

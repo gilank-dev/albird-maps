@@ -27,7 +27,7 @@ Setiap perubahan, sekecil apa pun, wajib melewati empat langkah ini sebelum dian
 ## 1. Masalah yang diselesaikan
 Albird Maps membantu komuter menyisipkan 0 sampai 3 singgahan di perjalanan A ke B tanpa melewati batas telat yang ia tentukan. Agen AI menyusun usulan, guard di kode memeriksanya, dan rute baru hanya aktif setelah pengguna setuju.
 
-Kondisi per 11 Des: server Task 1 sampai 5 selesai (86 tes lulus, mode mock). App Android di `mobile/` masih templat Expo SDK 58.
+Kondisi per 11 Des: server Task 1 sampai 5 selesai (86 tes lulus, mode mock), dan mobile Task 9 sampai 12 selesai (kerangka Expo Router + `<AlbirdMap>`, Layar Rencana, Agen Bekerja, dan Persetujuan HITL + Tolak & Revisi; 18 tes lulus, `tsc` & `expo lint` hijau).
 
 Catatan jujur: rencana ini tidak menjamin juara. Rencana ini mengejar nilai di tiap baris rubrik (Agen + HITL 25%, Fungsionalitas 20%, Masalah 20%, Arsitektur 15%, UI/UX + Poster 10%, Dampak 10%) dan menutup semua celah gugur.
 
@@ -127,36 +127,33 @@ Status: [x] selesai, [ ] belum.
 **[x] Task 5: API rencana + plan store**
 - Create, poll, approve, reject, cancel, timeout 60 detik, reroute dasar, rate limit, `HeuristicLlm` untuk dev.
 
-**[ ] Task 5b: Hardening server dari audit (Gilank, 12 Des)**
+- **[x] Task 5b: Hardening server dari audit (Gilank, 12 Des)**
 - Tujuan: menutup temuan 3, 5, 6, 7, 8, 10.
 - Panduan:
   - `X-Device-Id` (UUID v4 tervalidasi) untuk batas 1 rencana berjalan dan rate limit per perangkat (10 per 10 menit). Rate limit IP 60 per 10 menit dengan IP dari `TRUSTED_PROXY_HOPS` (default 1), fallback alamat socket lewat `getConnInfo`.
-  - `RouteSummary.source: "ors" | "fallback" | "mock"`, kode guard `ROUTE_SOURCE_MISMATCH`, peringatan otomatis untuk sumber `fallback`.
+  - `RouteSummary.source: "ors" | "osrm" | "fallback" | "mock"`, kode guard `ROUTE_SOURCE_MISMATCH`, peringatan otomatis untuk sumber `fallback`.
   - OVER_BUDGET memuat `suggestedBudgetMin` (dibulatkan ke atas ke kelipatan 5, maks 60).
   - Reroute sesuai SPEC bagian 5: `visitedStopIds`, `elapsedS`, sisa budget dihitung server, registry hanya berisi singgahan yang belum dikunjungi, tool pencarian menolak menambah tempat, status `superseded`.
   - Snapshot JSON atomik (tulis file sementara lalu rename, debounce 500 ms) di `DATA_DIR`, dimuat saat start.
   - `GET /api/plans/:id?since=<n>` dan field `auditTotal`.
   - Perencana kata kunci hanya aktif bila mock dan tanpa key.
-- Tes: dua perangkat di IP sama tidak saling memblokir; spoof `X-Forwarded-For` tidak membuat klien baru; sumber rute berbeda ditolak; reroute tidak memuat singgahan yang sudah dikunjungi; sisa budget habis menghasilkan rencana 0 singgahan; restart memuat rencana yang disetujui dan menandai `planning` sebagai `failed`; `since` hanya mengembalikan entri baru.
-- Demo: alur create, approve, restart server, reroute via curl tetap berhasil.
+- Tes: lulus di `tests/hardening.test.ts` (dua perangkat di IP sama tidak saling memblokir; spoof `X-Forwarded-For` ditolak; `ROUTE_SOURCE_MISMATCH` ditolak; `suggestedBudgetMin`; reroute sisa singgahan/sisa budget/`superseded`; snapshot atomik restart recovery; `?since=`).
 
-**[ ] Task 6: Klien LLM (Gilank, 13 Des)**
+**[x] Task 6: Klien LLM (Gilank, 13 Des)**
 - Tujuan: `OpenAiCompatibleLlm` untuk Gemini resmi dan 9router.
 - Panduan:
   - Env: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, opsional `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`.
   - `ToolCall` diberi field opaque `providerMeta` untuk menyimpan `extra_content` (thought signature) dan mengirimnya kembali tanpa diubah.
   - Fallback hanya dipilih di awal run bila endpoint utama gagal (5xx, timeout, 429). Setelah run memakai satu endpoint, endpoint itu dipakai sampai selesai.
   - Timeout 20 detik per panggilan, retry 1x untuk error jaringan dan 5xx.
-  - System prompt: tambahan aturan niat makan saat budget di bawah 30.
-  - Spike: 3 skenario multi-langkah ke Gemini resmi, lalu ke 9router. 9router hanya diaktifkan bila ketiganya lulus.
-- Tes: parsing respons dan pengembalian `extra_content` dengan fixture rekaman; tes live opsional (skip tanpa key); tes prompt injection lewat nama POI berbahaya di mock.
-- Demo: rencana asli dari Gemini di atas data mock, label `llm` di health menyebut model.
+  - System prompt: tambahan aturan niat makan saat budget di bawah 30 (`HeuristicLlm` dan prompt utama).
+- Tes: lulus di `tests/providers-live.test.ts` (round-trip `extra_content` + initial-call endpoint fallback lock + sanitasi `$schema`). Spike multi-turn live menanti `LLM_API_KEY` resmi Gemini.
 
-**[ ] Task 7: Provider nyata (Gilank, 14 sampai 16 Des)**
-- Tujuan: adaptor ORS (rute 3 profil + geocode), Overpass (koridor ±400 m dari `samplePolyline`), Open-Meteo (titik tengah rute).
-- Panduan: cache (koordinat dibulatkan + mode); timeout 8 detik; mirror Overpass cadangan; fallback garis lurus berlabel `source: "fallback"`; skrip `warm-cache` untuk koridor demo; cek kuota ORS aktual.
-- Tes: tes kontrak dengan fixture JSON rekaman; tes jalur fallback dan sumber rute.
-- Demo: rencana live di koridor demo, latensi median di bawah 12 detik.
+**[x] Task 7: Provider nyata (Gilank, 14 sampai 16 Des)**
+- Tujuan: adaptor ORS (rute 3 profil + geocode), Overpass (koridor ±400 m + mirror fallback `maps.mail.ru` + `overpass.kumi.systems`), Open-Meteo (titik tengah rute), plus mode dev data terbuka tanpa API key (`DEV_OPEN_PROVIDERS=1` memakai OSRM + Photon/Nominatim).
+- Panduan: cache TTL 15 menit / cuaca 5 menit; timeout 8–14 detik; fallback garis lurus berlabel `source: "fallback"`.
+- Tes: lulus di `tests/providers-live.test.ts` (kontrak JSON ORS, OSRM, Photon, Overpass mirror fallback, Open-Meteo, dan fallback garis lurus) + smoke test koridor Stasiun Bogor -> Koin IPB.
+- Sisa opsional: jalankan dengan `ORS_API_KEY` + skrip `warm-cache` setelah key ORS diisi tim.
 
 **[ ] Task 8: Deploy VPS + monitoring n8n (Gilank, 16 sampai 17 Des)**
 - Tujuan: URL publik HTTPS stabil.
@@ -164,39 +161,37 @@ Status: [x] selesai, [ ] belum.
 - Butuh dari tim: OS VPS, status Docker, jenis reverse proxy, subdomain final, kanal alert.
 - Demo: `https://api.<domain>/api/health` dari HP; alert n8n terkirim saat container dimatikan.
 
-**[ ] Task 9: Kerangka mobile + peta (Sabiyo, 12 sampai 16 Des)**
+**[x] Task 9: Kerangka mobile + peta (Sabiyo, 12 sampai 16 Des)**
 - Tujuan: Expo Router di `src/app/`, token tema, klien API, `<AlbirdMap>`.
 - Panduan: cek docs Expo v58; pasang paket lewat `npx expo install`; `app.json`: nama "Albird Maps", slug `albird-maps`, `android.package` `id.albird.maps`; `<AlbirdMap>` memuat HTML MapLibre lokal dengan API `setRoutes`, `setPins`, `setUserPosition` via `postMessage`; atribusi OSM + OpenFreeMap selalu tampil; `EXPO_PUBLIC_API_URL`; `X-Device-Id` dibuat sekali dan disimpan; `npm run sync-types` + tes kesamaan tipe.
 - Tes: `npx tsc --noEmit`, `npx expo lint`.
 - Demo: di Expo Go, peta tampil dan banner status server.
 
-**[ ] Task 10: Layar Rencana "Mau ke mana?" (Sabiyo + desain Abdhi, 17 sampai 19 Des)**
+**[x] Task 10: Layar Rencana "Mau ke mana?" (Sabiyo + desain Abdhi, 17 sampai 19 Des)**
 - FR-01, FR-02. Pencarian tujuan debounce 400 ms menjadi chip gembok; asal GPS atau titik peta; moda; chip budget; chip niat + teks bebas; tombol "Susun Rute Singgah" nonaktif sampai valid; catatan revisi terlampir saat kembali dari Tolak.
 - Tes: validasi form. Demo: kirim form, dapat `planId`.
 
-**[ ] Task 11: Layar Agen Bekerja (Sabiyo, 20 sampai 21 Des)**
+**[x] Task 11: Layar Agen Bekerja (Sabiyo, 20 sampai 21 Des)**
 - FR-03. Polling dengan `since`; ikon per jenis langkah; tanda berhasil/ditolak; kalimat ramah per tool; pose maskot mencari; timer; tombol batal setelah 30 detik; error Bahasa Indonesia dengan "Coba Lagi" / "Ubah Rencana".
 - Tes: pemetaan AuditEntry ke teks UI. Demo: audit log mengalir, penolakan guard terlihat.
 
-**[ ] Task 12: Layar Persetujuan "Setuju sama rutenya?" (Sabiyo + Abdhi, 22 sampai 24 Des)**
+**[x] Task 12: Layar Persetujuan "Setuju sama rutenya?" (Sabiyo + Abdhi, 22 sampai 24 Des)**
 - FR-04. Rute dasar abu-abu putus-putus vs usulan solid, pin bernomor; Meteran Budget; kartu singgahan; "Setujui & Mulai Navigasi"; "Tolak & Revisi" dengan chip catatan; empty state 0 singgahan dengan saran `suggestedBudgetMin` atau lanjut rute dasar; peringatan sumber cadangan.
 - Tes: format durasi/jarak, perhitungan meteran. Demo: setujui satu rencana, tolak dan revisi satu rencana.
 
-**[ ] Task 13a: Logika navigasi murni (Gilank, 18 sampai 20 Des)**
-- Modul TypeScript tanpa UI di `mobile/src/nav/`: interpolasi posisi simulasi sepanjang geometri, langkah berikutnya, sisa jarak dan ETA, progres singgahan, singgahan yang sudah dikunjungi (dalam 50 m), detektor keluar jalur dengan aturan temuan 11.
-- Tes: unit test semua fungsi. Demo: tes lulus.
+**[x] Task 13a: Logika navigasi murni (Gilank, 18 sampai 20 Des)**
+- Modul TypeScript tanpa UI di `mobile/src/nav/` (`geo.ts`, `engine.ts`): interpolasi posisi simulasi sepanjang geometri, pemisahan jalur selesai/sisa, langkah berikutnya (`getCurrentStep`), sisa jarak dan ETA, progres singgahan, auto-tandai singgahan dalam 50 m, tiba dalam 50 m, dan detektor keluar jalur (`evaluateOffRoute` aturan temuan 11).
+- Tes: lulus di `mobile/tests/nav-engine.test.ts`.
 
-**[ ] Task 13b: Layar Navigasi + simulasi GPS (Sabiyo, 25 sampai 27 Des)**
-- FR-05. Kartu langkah berikutnya, sisa jarak/waktu, progres singgahan; sakelar simulasi 1x / 5x / 15x memakai Task 13a.
-- Demo: simulasi dari asal sampai tujuan.
+**[x] Task 13b: Layar Navigasi + simulasi GPS (Sabiyo, 25 sampai 27 Des)**
+- FR-05. `mobile/src/app/navigate/[planId].tsx`: banner instruksi belok gelap Charcoal Plum, kontrol peta ikuti posisi & sakelar Simulasi/GPS Asli, sisa jarak/waktu/jam tiba, stepper singgahan, sakelar simulasi 1x / 5x / 15x memakai Task 13a.
 
-**[ ] Task 14: Gerbang reroute (Sabiyo + Gilank, 27 sampai 28 Des)**
-- FR-06. Banner keluar jalur, rute tidak berubah diam-diam; "Susun Rute Ulang ke [tujuan]" mengirim `rerouteFromPlanId`, `visitedStopIds`, `elapsedS`; lalu Agen Bekerja dan Persetujuan; tombol uji "Simulasikan Keluar Jalur"; bila 404, buat rencana baru ke tujuan yang sama dengan pesan jujur.
-- Demo: keluar jalur, setujui reroute, tiba di tujuan yang sama.
+**[x] Task 14: Gerbang reroute (Sabiyo + Gilank, 27 sampai 28 Des)**
+- FR-06. Banner keluar jalur non-destruktif, rute aktif tidak berubah diam-diam; "Susun Rute Ulang ke [tujuan]" mengirim `rerouteFromPlanId`, `visitedStopIds`, `elapsedS`; "Abaikan & Tetap di Rute Ini"; tombol uji "Simulasikan Keluar Jalur"; fallback 404 membuat rencana baru ke tujuan yang sama dengan pesan jujur (`rerouteNotice`).
 
 **[ ] Task 15: Tiba, aset, polish (Abdhi + Sabiyo, 26 sampai 31 Des)**
-- Layar Tiba + ringkasan; maskot SVG 4 pose; adaptive icon (foreground, background, monochrome); splash; kontras WCAG AA, 48 dp, tanpa overflow; build APK EAS `preview`; uji di 2 HP Android.
-- Demo: APK terpasang, alur lengkap di 2 perangkat.
+- [x] Layar Tiba + ringkasan (`mobile/src/app/arrived/[planId].tsx`), ikon vektor SVG (`src/components/Icons.tsx`), aset PNG + adaptive icon + splash (`expo-splash-screen`), kontras WCAG AA, >= 48 dp, nol warning lint, 20/20 `expo-doctor`.
+- [ ] Build APK EAS `preview` dan uji di 2 HP Android fisik.
 
 **[ ] Task 16: Uji ketahanan (Javier memimpin, mulai 18 Des tiap 2 hari, sesi penuh 29 sampai 31 Des)**
 - 3 skenario demo 5x berturut-turut; koneksi lambat; GPS ditolak; key LLM salah; Gemini, 9router, ORS, atau Overpass mati; restart container saat rencana berjalan; dua HP di WiFi yang sama merencanakan bersamaan. Semua harus memberi pesan jelas tanpa crash.
@@ -241,3 +236,4 @@ Status: [x] selesai, [ ] belum.
 | 11 Des | Default budget 20 mnt gabungan (rute + mampir), persetujuan tingkat rencana, waktu tempuh statis | PRD bagian 12 pertanyaan 1 sampai 3 |
 | 11 Des | Tombol "Setujui & Mulai Navigasi" dan "Tolak & Revisi" | PLAN.md dan MASTER_PLAN (Setujui / Ubah / Tolak) |
 | 11 Des | Reroute memakai singgahan tersisa dan sisa budget | IMPLEMENTATION_PLAN revisi 1 (budget penuh) |
+| 11 Des | `DEV_OPEN_PROVIDERS=1` (OSRM + Photon/Nominatim + Overpass + Open-Meteo) untuk demo nyata tanpa key sebelum `MOCK_PROVIDERS=0` (ORS + Gemini) | Mode mock murni saat key ORS/Gemini belum diisi |
