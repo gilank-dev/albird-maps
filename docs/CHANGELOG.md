@@ -4,6 +4,30 @@ Semua perubahan proyek dicatat di sini, terbaru di atas. Setiap entri menyebut a
 
 Repo: https://github.com/gilank-dev/albird-maps
 
+## 2026-12-11 (Perencanaan ulang v2)
+
+### Alasan
+Gilank menilai app v1 fiturnya minim, tampilannya kurang menarik, dan tidak mirip skema awal (sketsa `scratch.png` dan Google Stitch project `3015955218925319842`). Syarat dari Gilank: semua gratis, berfungsi baik, login Google wajib, dan patuh aturan serta kriteria lomba.
+
+### Checkpoint sebelum perencanaan ulang
+- Commit `63ad23d`: hasil kerja Antigravity (server Task 5b, 6, 7 dan app v1 Task 9 sampai 15 sebagian) di-commit apa adanya sebagai titik awal. Server 100 tes lulus, mobile 24 tes lulus, typecheck keduanya bersih. Tidak ada secret di commit.
+
+### Dokumen
+- **`docs/IMPLEMENTATION_PLAN.md` revisi 3 (ditulis ulang):**
+  - Alasan perencanaan ulang dan sumber skema awal (bagian 1).
+  - Cara memenuhi 4 syarat mutlak Gilank (bagian 2).
+  - Peta fitur dari sketsa dengan prioritas P0/P1/P2 dan keputusan per fitur (bagian 3), termasuk fitur yang diubah demi aturan lomba: tidak membaca kontak/kalender/semua file, izin diminta saat dibutuhkan, telemetri default mati.
+  - Struktur app 4 tab `Maps | Social | Jurnal | Akun` (bagian 4).
+  - Arsitektur dan tech stack yang semuanya gratis (bagian 5): Google Sign-In Credential Manager, MapLibre bergaya Google Maps (Google Maps SDK ditolak karena wajib billing), SQLite + media di VPS, Dokploy, n8n, GitHub Actions untuk APK.
+  - Desain login Google wajib yang tetap aman untuk juri (bagian 6): OAuth "In production", SHA-1, akun demo Google, cadangan kode demo juri.
+  - Guardrail berlapis sesuai konsep sketsa (bagian 7) dan guard baru `PLACE_REPORTED_CLOSED`.
+  - Model data SQLite (bagian 8), matriks kepatuhan lomba (bagian 9), peta rubrik (bagian 10).
+  - Task fase 2: Task 20 sampai 38 (bagian 11), naskah video 2:40 (bagian 12), jadwal (bagian 13), risiko (bagian 14), kebutuhan dari tim (bagian 15), log keputusan (bagian 16).
+- **`docs/DESIGN_BRIEF.md` (baru):** brief desain v2 untuk Antigravity: rujukan wajib (Stitch `3015955218925319842`, sketsa, maskot, audit anti-slop), karakter visual, aturan wajib, daftar 45 layar (onboarding, Maps, Social, Jurnal, Akun), state wajib, dan keluaran yang diminta.
+- **`docs/PRD.md` versi 2.0:** ringkasan produk diperluas (4 tab dan cara fitur pendukung memperkuat inti agen), sasaran tambahan 6 sampai 8, non-goals ditulis ulang (sosial terbatas, login hanya Google, tanpa akses kontak, tanpa layanan berbayar), FR-08 sampai FR-15 baru (onboarding dan login Google, Maps harian, Tanya Albird + guardrail, ulasan dan laporan kondisi, Social, Jurnal, Akun dan privasi, moderasi admin), struktur layar v2, dan dependensi baru.
+- **`docs/SPEC.md`:** bagian 10 baru berisi kontrak API v2 yang direncanakan (auth Google, akun, tempat, chat, komunitas, jurnal, social, admin), tipe baru, kode guard `PLACE_REPORTED_CLOSED`, tool ke-7 `get_place_signals`, dan env var baru. Penanda task lama `(5b)`, `(6)`, `(7)` di bagian 1 sampai 9 dihapus karena sudah dikodekan. "Di luar scope" diselaraskan.
+- **`README.md`:** tautan ke `DESIGN_BRIEF.md` dan status v2.
+
 ## 2026-12-11 (Lanjutan)
 
 ### Server Hardening, LLM & Provider Terbuka Nyata (Task 5b, 6, 7; 99/99 tes lulus)

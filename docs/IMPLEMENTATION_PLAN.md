@@ -1,239 +1,359 @@
-# Rencana Implementasi Albird Maps v1.0
+# Rencana Implementasi Albird Maps v2
 
-Dokumen terkait: [PRD.md](./PRD.md) (kebutuhan produk), [SPEC.md](./SPEC.md) (kontrak API dan tipe), [CHANGELOG.md](./CHANGELOG.md) (riwayat perubahan).
-Arsip: [PLAN.md](./PLAN.md) dan bagian opsi di [MASTER_PLAN.md](./MASTER_PLAN.md) sudah digantikan dokumen ini. Matriks kepatuhan guidebook (MASTER_PLAN bagian 1) dan daftar referensinya (bagian 7) tetap berlaku sebagai rujukan.
+Dokumen terkait: [PRD.md](./PRD.md) (kebutuhan produk), [SPEC.md](./SPEC.md) (kontrak API dan tipe), [DESIGN_BRIEF.md](./DESIGN_BRIEF.md) (arah visual v2 untuk Antigravity), [CHANGELOG.md](./CHANGELOG.md) (riwayat perubahan).
+Arsip: [PLAN.md](./PLAN.md) dan bagian opsi di [MASTER_PLAN.md](./MASTER_PLAN.md). Matriks kepatuhan guidebook (MASTER_PLAN bagian 1) dan referensinya (bagian 7) tetap berlaku.
 
-- Disusun 11 Des 2026, revisi 2 (11 Des 2026) setelah audit rencana dan kode.
-- Deadline submit 6 Jan 2027 23.59 WIB, target kirim 5 Jan. Feature freeze 1 Jan.
+- Revisi 3, 11 Des 2026. Menggantikan revisi 2 (lingkup "satu tujuan, satu alur").
+- Deadline submit 6 Jan 2027 23.59 WIB, target kirim 5 Jan. Feature freeze 1 Jan 23.59 WIB.
 
-## 0. Aturan sumber kebenaran
+## 0. Aturan dokumen
+
+### Sumber kebenaran
 | Hal | Satu-satunya tempat |
 |---|---|
 | Keputusan teknis, task, jadwal | Dokumen ini |
 | Kontrak API, tipe, kode error | `SPEC.md` (tipe kode: `server/src/domain/types.ts`) |
-| Visual: warna, tipografi, komponen, gerak | `DESIGN.md` (dibuat lewat Google Antigravity; layar di Task 10 sampai 15 mengikutinya) |
+| Visual: warna, tipografi, komponen, gerak | `DESIGN.md` (dipegang Antigravity). Arah v2 ditulis di `DESIGN_BRIEF.md` sampai `DESIGN.md` v2 selesai. |
 | Kebutuhan produk, user story, metrik | `PRD.md` |
 | Aturan lomba | `software-development.pdf`, diringkas di MASTER_PLAN bagian 1 |
 
-Kalau dua dokumen bertentangan, urutan di atas yang menang. Setiap perubahan keputusan dicatat di bagian 9 (Log keputusan).
+Kalau dua dokumen bertentangan, urutan di atas yang menang. Aturan lomba selalu menang atas semua dokumen.
 
 ### Aturan pencatatan perubahan
 Setiap perubahan, sekecil apa pun, wajib melewati empat langkah ini sebelum dianggap selesai:
 1. **Dokumen relevan diperbarui.** Keputusan dan status task di dokumen ini, kontrak di `SPEC.md`, kebutuhan di `PRD.md`, cara pakai di `README.md`.
 2. **`docs/CHANGELOG.md` diisi.** Entri di bawah tanggal hari itu: apa yang berubah, di file mana, dan alasannya.
-3. **Commit dan push ke GitHub** dengan pesan format `tipe(area): ringkasan` (contoh: `feat(server): reroute uses remaining budget`, `docs: close PRD open questions`). Tipe: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`. Tes dan typecheck harus lulus sebelum commit kode.
-4. **Catatan Obsidian proyek diperbarui** (`04 - Projects Knowledge Base/Tech League 2026 - ReRoute.md`, berisi status dan ringkasan perubahan) dan satu baris ditambahkan ke `07 - Timeline & Project History/Changelog & Activity History.md`. Langkah ini dilakukan di mesin Gilank karena vault-nya lokal.
+3. **Commit dan push ke GitHub** dengan pesan format `tipe(area): ringkasan` ditambah body yang menjelaskan isi perubahan. Tipe: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`. Tes dan typecheck harus lulus sebelum commit kode. Kerja dari Antigravity di-commit terpisah dengan keterangan asalnya.
+4. **Catatan Obsidian diperbarui** (`04 - Projects Knowledge Base/Tech League 2026 - ReRoute.md` dan satu baris di `07 - Timeline & Project History/Changelog & Activity History.md`).
 
-## 1. Masalah yang diselesaikan
-Albird Maps membantu komuter menyisipkan 0 sampai 3 singgahan di perjalanan A ke B tanpa melewati batas telat yang ia tentukan. Agen AI menyusun usulan, guard di kode memeriksanya, dan rute baru hanya aktif setelah pengguna setuju.
+### Pembagian kerja agen
+- **Antigravity:** desain (`DESIGN.md`, layar Stitch, aset visual).
+- **Agen kode (Kiro):** implementasi `server/` dan `mobile/`, dokumen teknis.
+- Kalau implementasi bertabrakan dengan desain (kontras, ukuran sentuh, aturan lomba), `DESIGN.md` yang diubah lewat Gilank.
 
-Kondisi per 11 Des: server Task 1 sampai 5 selesai (86 tes lulus, mode mock), dan mobile Task 9 sampai 12 selesai (kerangka Expo Router + `<AlbirdMap>`, Layar Rencana, Agen Bekerja, dan Persetujuan HITL + Tolak & Revisi; 18 tes lulus, `tsc` & `expo lint` hijau).
+## 1. Kenapa direncanakan ulang
+Masukan Gilank setelah melihat app v1 (11 Des):
+1. **Fitur masih minim.** App v1 hanya punya satu alur: rencana, agen bekerja, persetujuan, navigasi, tiba.
+2. **Tampilan kurang menarik.** Layar v1 berupa form bertumpuk, bukan app peta yang hidup.
+3. **Tidak mirip skema awal.** Skema awal ada di dua tempat:
+   - Sketsa papan tulis `scratch.png` (fitur, konsep guardrail, alur layar, tech stack).
+   - Google Stitch project `3015955218925319842` (UI kit 11 layar ReRoute): peta penuh layar, 4 tab `Maps | Social | Jurnal | Akun` dengan avatar Google, bottom sheet yang bisa digeser (peek dan pratinjau tempat), detail tempat lengkap, cahaya ambient sesuai waktu (pagi, siang, sore, malam, plus hujan), gaya garis rute per moda, HITL ringkas satu baris, chip "Tanya AI", laporan kondisi tempat, dan "Laporan Rute Kamu" saat tiba.
 
-Catatan jujur: rencana ini tidak menjamin juara. Rencana ini mengejar nilai di tiap baris rubrik (Agen + HITL 25%, Fungsionalitas 20%, Masalah 20%, Arsitektur 15%, UI/UX + Poster 10%, Dampak 10%) dan menutup semua celah gugur.
+App v1 mengikuti PRD dan `DESIGN.md` v1 yang sengaja sempit (melarang login, feed sosial, dan navigasi bawah). Revisi ini membuka lingkup itu dengan tetap menjaga inti yang sudah kuat: agen dengan guard deterministik dan HITL.
 
-## 2. Keputusan teknis (final)
-| Topik | Keputusan | Alasan |
-|---|---|---|
-| Repo | **Satu repo publik di root** (`server/`, `mobile/`, `docs/`, `site/`). `mobile/.git` bawaan templat dihapus (menunggu izin tim, Task 0). | Lomba menilai satu repo publik. Repo bersarang membuat `mobile/` tidak terbaca di GitHub. |
-| Peta | MapLibre GL JS di dalam `react-native-webview`, style OpenFreeMap. JS MapLibre dibundel lokal sebagai string modul (bukan CDN). | Peta vektor mulus, tetap jalan di Expo Go, tanpa build native. |
-| HITL | C1 + C2: gerbang persetujuan sebelum berangkat, dan gerbang reroute saat keluar jalur. Tombol "Setujui & Mulai Navigasi" dan "Tolak & Revisi" (chip catatan cepat + teks). | C2 diminta FR-06 dan jadi momen terkuat live demo. C3 terlalu berat untuk waktu yang ada. |
-| Rute, POI, cuaca | OpenRouteService (`api.heigit.org`) untuk rute dan geocode, Overpass untuk POI koridor, Open-Meteo untuk cuaca. Cache, timeout, dan fallback garis lurus yang selalu diberi label. | Gratis, tanpa kartu kredit, cocok dengan tipe yang ada. |
-| LLM | **Satu klien `OpenAiCompatibleLlm`.** Utama: endpoint OpenAI-compatible resmi Gemini (`https://generativelanguage.googleapis.com/v1beta/openai/`) dengan API key resmi. Cadangan opsional: 9router tim, lewat env `LLM_FALLBACK_*`, dipakai hanya setelah lolos spike. Klien wajib mengembalikan `extra_content` (thought signature) apa adanya. | Satu kode untuk dua endpoint. Endpoint resmi bisa direproduksi juri dari README dan jelas status lisensinya. 9router menerjemahkan format dan bisa menghilangkan thought signature. |
-| Perencana kata kunci (`HeuristicLlm`) | Hanya boleh aktif bila `MOCK_PROVIDERS=1` dan `LLM_API_KEY` kosong. Mode live menolak start tanpa key. Health dan audit log selalu menyebut LLM yang dipakai. | Supaya app bisa dibangun sebelum key ada, tanpa risiko juri melihat perencana palsu yang diklaim AI. |
-| Hosting | VPS tim, Docker Compose, di belakang reverse proxy HTTPS yang sudah ada (atau Caddy bila belum ada). Subdomain dikunci sebelum APK pertama dibuild dan tidak pernah diganti. | Tanpa sleep/cold start. URL backend tertanam permanen di APK. |
-| Penyimpanan rencana | In-memory + snapshot JSON atomik di volume Docker (`DATA_DIR`). Saat start, rencana yang masih `planning` ditandai `failed`. | Redeploy atau restart tidak menghapus rencana yang sudah disetujui, jadi reroute tetap jalan saat smoke test juri. Tanpa database tambahan. |
-| Identitas klien | Header `X-Device-Id` (UUID acak dibuat app sekali, disimpan lokal) untuk batas 1 rencana berjalan. Rate limit per IP dengan `TRUSTED_PROXY_HOPS`. | Beberapa juri di jaringan atau proxy yang sama tidak saling memblokir. |
-| Monitoring | n8n tim: cron 5 menit memanggil `GET /api/health`, alert bila gagal 2x berturut-turut. n8n tidak dipakai di jalur agen. | Memakai infrastruktur yang sudah ada. |
-| Update app | Polling `GET /api/plans/:id` tiap 700 ms selama `planning`, dengan `?since=<n>` agar hanya audit baru yang dikirim. | Sederhana dan tahan jaringan jelek. |
-| Build APK | EAS Build profil `preview` (`buildType: apk`), diunggah ke GitHub Release. Dev harian pakai Expo Go. | Sesuai `mobile/AGENTS.md`. Kuota 15 build Android per bulan cukup. |
-| Halaman QR | GitHub Pages dari folder `site/`: unduh APK, video, cara kerja guard, link repo. | Gratis, tanpa login, aktif melewati 30 Jan. |
-| Berbagi tipe | `server/src/domain/types.ts` adalah sumber. Skrip `npm run sync-types` menyalin ke `mobile/src/api/types.ts`, dan satu tes gagal bila isinya berbeda. | Mencegah kontrak app dan server bergeser diam-diam. |
+Catatan: isi layar Stitch `3015955218925319842` di dokumen ini diambil dari deskripsi di catatan Obsidian, karena Stitch butuh login. Task 20 meminta Antigravity mengekspor layarnya ke `design/stitch/` supaya implementasi bisa dicocokkan langsung.
 
-### Catatan keamanan dan privasi
-- Server hanya diekspos lewat reverse proxy HTTPS. Port container hanya terikat ke `127.0.0.1` atau network proxy.
-- Panel n8n dan 9router tidak diekspos lewat domain demo. Bila harus publik, wajib auth.
-- Secret hanya di `.env` VPS. Tidak di repo, tidak di log, tidak di APK.
-- Koordinat pengguna tidak pernah dikirim ke LLM. LLM hanya menerima niat, nama tujuan, moda, budget, dan data tempat dari OSM. Ini dijelaskan di proposal sebagai keputusan privasi.
-- Body request divalidasi zod, ukuran body dibatasi 16 KB, CORS tidak dibuka karena klien utama adalah app native.
+## 2. Syarat mutlak dari Gilank dan cara memenuhinya
+| Syarat | Cara memenuhi |
+|---|---|
+| **Gratis** | Semua layanan punya tier gratis tanpa kartu kredit atau self-host di VPS sendiri (tabel bagian 5). Google Maps SDK **tidak** dipakai karena Google Maps Platform mewajibkan billing aktif; peta memakai MapLibre + OpenFreeMap dengan tampilan bergaya Google Maps. |
+| **Bisa dipakai dengan baik** | Setiap fitur punya state kosong, memuat, dan error dalam Bahasa Indonesia. Fitur yang belum siap tidak ditampilkan (tidak ada tombol mati). Uji di 2 HP Android fisik sebelum freeze. |
+| **Login Google wajib** | Satu-satunya cara masuk adalah Google Sign-In (Credential Manager, gratis). Detail di bagian 6. |
+| **Sesuai aturan dan kriteria lomba** | Matriks kepatuhan di bagian 9, peta rubrik di bagian 10. |
 
-## 3. Prinsip UX: sederhana dan mudah diingat
-- Empat langkah: "Mau ke mana?" -> "Albird lagi nyari..." -> "Setuju sama rutenya?" -> "Jalan".
-- Tagline: "Mampir tanpa telat."
-- Elemen khas: chip gembok **Tujuan Terkunci** dan **Meteran Budget** (satu batang: tambahan rute + waktu mampir + sisa budget).
-- Chip budget 10 / 15 / 20 / 30 / 45 menit, default 20. Label: "Sudah termasuk waktu mampir".
-- Chip niat "Sarapan", "Isi bensin", "ATM", "Apotek", "Ngopi", ditambah teks bebas.
-- Saat rencana ditolak karena budget, layar menampilkan saran angka nyata dari server, misalnya "Naikkan ke 30 mnt agar restoran muat".
-- Satu tombol utama per layar. Maskot Albird hanya muncul di momen yang memberi informasi.
-- Bahasa Indonesia lugas, tanpa em dash, tanpa emoji. Tombol utama `#C92A25` teks putih, teks `#3A2F3A` di atas `#F7F7F2`, area sentuh minimal 48 dp.
+## 3. Peta fitur dari sketsa
+Prioritas: **P0** wajib ada sebelum freeze, **P1** dikerjakan setelah semua P0 hijau, **P2** hanya bila waktu tersisa. Kolom "Keputusan" menjelaskan bila isi sketsa diubah.
 
-## 4. Arsitektur
+| Area | Fitur sketsa | Prioritas | Keputusan |
+|---|---|---|---|
+| Masuk | Animasi welcome (credit, ikon, Get Started) | P0 | Albird terbang masuk, logo, kredit tim. |
+| Masuk | Login wajib (Google) | P0 | Hanya Google. Form login di atas latar peta blur sesuai sketsa. |
+| Masuk | TOS wajib | P0 | Syarat Layanan + Kebijakan Privasi, wajib dicentang. Juga dipublikasi di GitHub Pages (dibutuhkan layar persetujuan OAuth Google). |
+| Masuk | Telemetri on/off | P0 | Default **off**. Hanya hitungan anonim ke server sendiri. |
+| Masuk | Izin aplikasi | P0 | Diminta saat dibutuhkan dengan penjelasan: lokasi (saat dipakai), notifikasi, mikrofon (saat pakai suara), kamera/foto (saat posting). **Tidak** meminta kontak, kalender, semua file, email, atau pengecualian penghemat baterai, karena tidak dibutuhkan fitur dan melanggar prinsip izin minimum Google Play. |
+| Maps | Peta utama, cari tujuan, lokasi terakhir | P0 | Peta penuh layar, kolom "Mau ke mana, {nama}?", riwayat pencarian. |
+| Maps | Tempat sekitar, saran, rekomendasi | P0 | Bottom sheet "Di sekitarmu" dari Overpass + rating komunitas. Label jujur bila data kosong. |
+| Maps | Kartu tempat, detail tempat dan rute | P0 | Kartu pratinjau mengambang dan detail tempat penuh (jam buka, ulasan, laporan kondisi, foto). |
+| Maps | Rute terbaik dan tercepat | P1 | Rute alternatif dari ORS (`alternative_routes`, gratis): Tercepat, Terpendek. |
+| Maps | Cuaca live | P0 | Pil cuaca di peta (Open-Meteo), memengaruhi cahaya ambient dan saran agen. |
+| Maps | Agen singgahan (inti lomba) | P0 | Alur v1 dipertahankan, tampilannya diganti total (bottom sheet di atas peta). |
+| Maps | Navigasi gaya Google Maps | P0 | Peta gelap saat navigasi, banner belokan hijau, ETA, simulasi GPS, reroute HITL. |
+| AI | Chat box, suara, STT, cepat | P0 | "Tanya Albird": teks dan suara (pengenal suara bawaan Android, gratis). Selalu memakai tool, bukan chatbot bebas. |
+| AI | Guardrail input, AI, guardrail output, ditolak, laporan admin | P0 | Guardrail berlapis (bagian 7). Penolakan tampil di audit log dan masuk log admin. |
+| AI | Admin log, ringkasan, rekomendasi, report | P1 | Layar Admin untuk email terdaftar, dan ringkasan harian lewat n8n ke Telegram. |
+| Social | Review, catatan, foto | P0 | Ulasan tempat (rating, teks, foto) dan laporan kondisi (TUTUP, STOK HABIS, RAMAI, INFO SALAH). Dipakai agen sebagai sinyal. |
+| Social | Postingan, komentar | P1 | Feed teman dan kota, posting teks + foto + tag tempat/rute, suka, komentar, laporkan. |
+| Social | Teman, tambah teman | P1 | Lewat `@username` dan kode QR. **Tidak** membaca kontak HP (data pribadi orang lain). |
+| Social | Share lokasi 10 mnt, 30 mnt, 24 jam | P1 | Ke teman tertentu, bisa dihentikan kapan saja, saat app terbuka atau navigasi berjalan. |
+| Social | Pengguna sekitar 10 km | P2 | Hanya teman yang ikut membagikan, posisi dibulatkan 1 km. |
+| Social | Video | P2 | Maks 15 detik, 10 MB. |
+| Social | Kontribusi | P1 | Skor kontribusi (ulasan + laporan yang membantu) di profil. |
+| Jurnal | Timeline perjalanan, km, hari/bulan/tahun, grafik | P0 | Riwayat otomatis setelah tiba (bisa dimatikan), statistik dan grafik per hari, minggu, bulan, tahun. |
+| Jurnal | File GPX | P1 | Ekspor GPX per perjalanan. |
+| Akun | Profil, riwayat, preferensi, tema, about, feedback | P0 | Sesuai sketsa. Tema: Otomatis (ikut waktu), Terang, Gelap. |
+| Akun | Tempat dan rute favorit, tempat tersimpan | P0 | Termasuk pintasan Rumah dan Kantor (hanya tersimpan untuk pemilik akun, tidak pernah dipakai di demo). |
+| Akun | Keamanan, docs, FAQ, support, logout | P0 | Ditambah ekspor data dan hapus akun (kewajiban Google Play untuk app dengan akun). |
+| Lainnya | Cahaya ambient | P1 | Tema berubah pagi, siang, sore, malam, dengan modifier hujan. |
+| Lainnya | Widget lock screen / Live Activity (Stitch) | P1 | Padanan Android: notifikasi berjalan berisi belokan berikutnya dan ETA. |
+| Lainnya | Penyimpanan perangkat | P0 | Cache peta dan data terakhir di perangkat; data penting (akun, jurnal, ulasan) di server. |
+
+## 4. Struktur app v2
+```
+Onboarding (sekali)
+  Welcome animasi -> Login Google -> Syarat & Privasi -> Telemetri -> Izin lokasi
+
+App utama (navigasi bawah 4 tab, avatar Google di tab Akun)
+  Maps     : peta penuh, cari "Mau ke mana, {nama}?", chip kategori, pil cuaca,
+             bottom sheet "Di sekitarmu", kartu tempat, detail tempat,
+             Tanya Albird (chat teks/suara) dan alur agen:
+             Rencana -> Albird lagi nyari -> Setuju sama rutenya? -> Jalan -> Tiba
+  Social   : feed, buat posting, detail posting + komentar, teman, QR, share lokasi
+  Jurnal   : timeline perjalanan, detail perjalanan, statistik + grafik, ekspor GPX
+  Akun     : profil, tempat & rute favorit, preferensi, tema, privasi & keamanan,
+             bantuan (Docs, FAQ, Support), feedback, tentang, admin (khusus admin), logout
+```
+Daftar layar lengkap dan arah visualnya ada di `DESIGN_BRIEF.md`.
+
+## 5. Arsitektur dan tech stack (semua gratis)
 ```mermaid
 flowchart LR
-  APP["Android (Expo Router + WebView MapLibre)"] -->|HTTPS, polling 700ms, X-Device-Id| RP["Reverse proxy HTTPS (VPS)"]
-  RP --> API["Hono API (Docker)"]
-  API --> LOOP["Agent loop (maks 8 iterasi)"]
-  LOOP --> LLM["Gemini (endpoint OpenAI-compatible) | cadangan 9router | LLM skrip (tes)"]
-  LOOP --> TOOLS["6 tool"]
-  TOOLS --> P["ORS, Overpass, Open-Meteo | Mock"]
-  TOOLS --> GUARD["validatePlan: lock 200 m, budget, registry, maks 3, sumber rute sama"]
-  GUARD --> STORE["Plan store + snapshot JSON + audit log"]
-  N8N["n8n cron 5 mnt"] -->|GET /api/health| RP
+  APP["Android (Expo SDK 58, Expo Router, MapLibre WebView)"] -->|HTTPS + token sesi| PROXY["Dokploy (Traefik + Let's Encrypt) di VPS Debian"]
+  PROXY --> API["Hono API (Node 24, Docker)"]
+  API --> AUTH["Verifikasi ID token Google (JWKS)"]
+  API --> GIN["Guardrail input"]
+  GIN --> AGENT["Agen: loop maks 8 iterasi, 7 tool"]
+  AGENT --> LLM["Gemini API gratis | cadangan 9router"]
+  AGENT --> GUARD["Guard deterministik + guardrail output"]
+  AGENT --> PROV["ORS, Overpass, Open-Meteo"]
+  API --> DB[("SQLite + folder media di volume VPS")]
+  N8N["n8n di VPS"] -->|health 5 mnt, ringkasan harian| API
+  N8N --> TG["Telegram admin"]
 ```
 
-## 5. Hasil audit 11 Des dan solusinya
-Temuan diurutkan dari yang paling berbahaya. Kolom "Task" menunjukkan di mana solusinya dikerjakan.
+| Lapisan | Pilihan | Biaya | Alasan |
+|---|---|---|---|
+| App | Expo SDK 58 + Expo Router + TypeScript | Gratis (MIT) | Sudah berjalan di v1. |
+| Login | `react-native-nitro-google-signin` (Credential Manager) + project Google Cloud (OAuth client Android dan Web) | Gratis, tanpa billing | Disarankan dokumentasi Expo; versi Credential Manager di `@react-native-google-signin` berbayar. |
+| Peta | MapLibre GL JS di WebView + OpenFreeMap, style terang dan gelap | Gratis | Google Maps SDK butuh billing. Tampilan dibuat bergaya Google Maps. |
+| Suara | Pengenal suara bawaan Android lewat `expo-speech-recognition` | Gratis | Diproses perangkat/Google, tanpa server tambahan. Diverifikasi di Task 26. |
+| Rute | OpenRouteService (2.000 rute/hari), mode dev OSRM | Gratis | Sudah ada adaptornya. |
+| Tempat | Overpass API (+ mirror) | Gratis | Sudah ada. |
+| Cuaca | Open-Meteo | Gratis non-komersial (CC BY 4.0) | Sudah ada. |
+| LLM | Gemini API tier gratis (endpoint OpenAI-compatible), cadangan 9router | Gratis | Koordinat dan data pribadi tidak dikirim ke model (tier gratis dapat dipakai untuk pelatihan). |
+| Backend | Hono + Node 24 | Gratis | Sudah ada. |
+| Database | SQLite di volume VPS (`node:sqlite` bawaan Node 24; `better-sqlite3` bila perlu) | Gratis | Satu file, mudah dibackup, cukup untuk skala lomba. Menggantikan snapshot JSON. |
+| Media | Folder di volume VPS, foto dikompres di HP (maks 1600 px, 2 MB) | Gratis | Kompres ulang juga membuang metadata EXIF (yang bisa berisi lokasi). |
+| Hosting | Dokploy di VPS Debian tim (sesuai sketsa) | Gratis (self-host) | Dokploy sudah membawa Traefik + HTTPS otomatis, deploy dari GitHub. |
+| Otomasi | n8n di VPS | Gratis (self-host) | Health check, alert, ringkasan harian moderasi. Tidak di jalur agen. |
+| Build APK | GitHub Actions (`expo prebuild` + Gradle), EAS sebagai cadangan | Gratis (repo publik) | Login Google butuh build native; Expo Go tidak bisa lagi dipakai untuk alur lengkap. |
+| Halaman publik | GitHub Pages (`site/`): landing QR, Syarat, Privasi, Docs, FAQ | Gratis | Tanpa login, aktif melewati 30 Jan. |
 
-| # | Temuan | Dampak | Solusi terpilih | Task |
-|---|---|---|---|---|
-| 1 | `mobile/` punya `.git` sendiri, root belum repo. | Kode app tidak terbaca di repo publik, karya bisa tidak dinilai. | Satu repo di root, hapus `mobile/.git` setelah izin tim. | 0 |
-| 2 | 9router menerjemahkan format dan bisa menghilangkan thought signature Gemini. Penggunaan akun langganan alat coding untuk app publik berisiko melanggar syarat layanan provider. Juri tidak bisa mereproduksinya. | Tool calling gagal di tengah loop, masalah deklarasi AI. | Gemini resmi sebagai utama, 9router cadangan opsional. Fallback hanya di awal satu run, tidak di tengah percakapan, karena signature tidak bisa dipindah antar provider. | 6 |
-| 3 | Batas 1 rencana berjalan dihitung per IP dari entri paling kanan `X-Forwarded-For`. Di belakang lebih dari satu proxy, semua pengguna terhitung satu. | Juri kedua kena 429 saat mencoba bersamaan. | `X-Device-Id` untuk batas rencana berjalan, `TRUSTED_PROXY_HOPS` untuk IP, fallback ke alamat socket. | 5b |
-| 4 | URL backend tertanam di APK saat build. | APK rusak bila domain berubah setelah freeze. | Kunci subdomain sebelum build APK pertama. | 8 |
-| 5 | Bila rute dasar dari ORS tetapi rute usulan jatuh ke garis lurus yang lebih pendek, selisih durasi negatif dan dipotong 0. | Singgahan terlihat gratis, angka di layar persetujuan palsu. | `RouteSummary.source`. Guard menolak `ROUTE_SOURCE_MISMATCH` bila sumber berbeda. Rencana dengan sumber `fallback` selalu diberi peringatan. | 5b |
-| 6 | Reroute membawa niat lama dan budget penuh. | Agen bisa mengusulkan singgahan yang sudah dilewati, waktu yang terpakai tidak dihitung. | Reroute hanya boleh memakai singgahan yang belum dikunjungi, dengan sisa budget yang dihitung server (rumus di SPEC). Rencana lama menjadi `superseded` saat reroute disetujui. | 5b |
-| 7 | Restart server menghapus semua rencana. | Reroute 404 setelah redeploy. | Snapshot JSON atomik. Lapis kedua di app: bila reroute 404, buat rencana baru ke tujuan yang sama dan tampilkan pesan jujur. | 5b, 14 |
-| 8 | Audit log dikirim ulang penuh di setiap polling. Catatan: objek `plan` sendiri belum ada selama `planning`, jadi dampaknya kecil. | Sedikit boros data. | `?since=<n>`. Prioritas rendah. | 5b |
-| 9 | Skema tool memuat `additionalProperties: false` dan mungkin ditolak Gemini. | Panggilan LLM gagal. | Diuji di spike Task 6, dibuang dari skema bila ditolak. | 6 |
-| 10 | Restoran diperkirakan 25 menit, lebih dari default budget 20. | "Makan siang" selalu ditolak, pengguna mengira app rusak. | Prompt: bila budget di bawah 30, utamakan `fast_food` atau `cafe` untuk niat makan. Respons OVER_BUDGET memuat `suggestedBudgetMin`. Chip 30 dan 45 tersedia. | 5b, 6, 12 |
-| 11 | Akurasi GPS kota 10 sampai 30 m, ambang keluar jalur 60 m. | Banner keluar jalur muncul padahal tidak salah belok. | Abaikan posisi dengan akurasi lebih buruk dari 50 m. Keluar jalur setelah 3 posisi berturut-turut di atas 60 m. Kembali normal di bawah 40 m. | 13a |
-| 12 | AI asli tidak selalu memberi hasil sama, padahal video 1-take dan wajib menampilkan AI asli. | Rekaman gagal di tengah. | Rekam dengan provider live di koridor demo dengan cache yang sudah dipanaskan, plus Gemini asli. Latih 5x. Siapkan video cadangan dengan provider mock. | 16, 17 |
-| 13 | `app.json` masih bernama `mobile` dan belum punya `android.package`. | EAS Build menolak. | Diisi di Task 9 (`id.albird.maps`). | 9 |
-| 14 | Tipe ada di dua tempat. | Kontrak app dan server bergeser. | Skrip sync + tes kesamaan. | 9 |
-| 15 | Beban kerja timpang: Gilank selesai lebih cepat, Sabiyo memegang Task 8 sampai 15. | Task 13 sampai 15 menumpuk di akhir Desember. | Gilank mengambil deploy VPS dan fungsi murni navigasi. Sabiyo fokus layar dan peta. Uji ketahanan kecil tiap 2 hari. | Jadwal |
-| 16 | Dokumen saling bertentangan (peta, hosting, LLM, database, kuota ORS, label tombol, pertanyaan terbuka PRD yang sudah diputuskan). | Tim dan juri bingung, jawaban Q&A tidak konsisten. | Aturan sumber kebenaran (bagian 0). PLAN.md dan opsi MASTER_PLAN diberi tanda arsip. PRD bagian 12 ditutup. SPEC diperbarui. | Selesai 11 Des |
+## 6. Login Google wajib yang tetap aman untuk juri
+1. Pengguna menekan "Masuk dengan Google". App mendapat ID token dari Credential Manager.
+2. App mengirim ID token ke `POST /api/auth/google`. Server memverifikasi tanda tangan (JWKS Google), `aud` = client ID Web, `iss`, `exp`, dan `email_verified`.
+3. Server membuat akun bila belum ada dan mengembalikan token sesi acak (disimpan hash-nya di SQLite, berlaku 30 hari, bisa dicabut).
+4. Semua endpoint selain health, halaman publik, dan login mewajibkan header `Authorization: Bearer <token>`.
 
-## 6. Daftar Task
+Syarat agar juri tidak terkunci (tautan terkunci tanpa kredensial = tidak dinilai, guidebook hal. 20):
+- **Layar persetujuan OAuth berstatus "In production"**, bukan "Testing". Status Testing hanya mengizinkan akun yang didaftarkan manual, sehingga juri dengan akun Google sendiri akan ditolak. Scope dasar (`openid`, `email`, `profile`) tidak butuh verifikasi Google.
+- **SHA-1** keystore debug dan rilis didaftarkan di OAuth client Android sebelum APK rilis dibuild.
+- **Akun demo Google** khusus (tanpa data pribadi, nama "Albird Demo") dicantumkan di README bagian demo credential. Juri juga bisa memakai akun Google sendiri.
+- **Cadangan terakhir:** bila Google Sign-In gagal di perangkat juri (misalnya tanpa Google Play Services), layar error menampilkan "Masuk dengan kode demo juri". Kode hanya aktif bila `DEMO_LOGIN=1` di server dan masuk ke akun demo yang sama. Ini tidak menggantikan login Google; hanya mencegah karya tidak dinilai.
 
-Status: [x] selesai, [ ] belum.
+## 7. Guardrail berlapis (konsep sketsa)
+```
+Input (chat, niat, posting, ulasan)
+  -> Guardrail input deterministik: panjang, kata kasar/SARA, nomor HP/NIK/email (disamarkan),
+     pola prompt injection
+  -> Klasifikasi niat (LLM ringan, hanya untuk chat): trip | tanya_tempat | di_luar_topik | berbahaya
+       di_luar_topik / berbahaya -> DITOLAK: pesan sopan + alasan ke pengguna, dicatat di log admin
+  -> Agen + tool (data tempat dari OSM dan komunitas = data tidak tepercaya)
+  -> Guardrail output: validatePlan (lock tujuan, budget, registry, maks 3, sumber rute sama,
+     laporan TUTUP), saring teks (tanpa data pribadi, tanpa jam buka karangan)
+  -> Output ke pengguna -> HITL (Setujui / Tolak & Revisi)
+Feedback: tombol laporkan + feedback -> antrean moderasi admin -> ringkasan harian n8n
+```
+Aturan tambahan:
+- **Tujuan dari chat tetap dikunci manusia.** Kalau pengguna bilang "ke kampus", agen hanya mengusulkan kandidat tujuan dari geocode; pengguna mengetuk salah satu untuk mengunci. Destination Lock tidak melemah.
+- **Konten komunitas otomatis disembunyikan** setelah 3 laporan dari pengguna berbeda, sampai admin meninjau.
+- **Guard baru `PLACE_REPORTED_CLOSED`:** tempat dengan laporan TUTUP dari minimal 2 pengguna berbeda dalam 3 jam terakhir ditolak sebagai singgahan.
 
-**[ ] Task 0: Repo dan administrasi (Gilank, 12 Des)**
-- [x] Repo publik https://github.com/gilank-dev/albird-maps (branch `main`, lisensi MIT, akhiran baris LF via `.gitattributes`). `mobile/.git` templat sudah dihapus. Commit memakai `gilankdev@gmail.com`.
-- [x] PDF guidebook tidak ikut repo. Nomor HP contact person panitia dihapus dari dokumen publik.
-- Daftar reguler di dashboard (batas 4 Jan), konfirmasi templat sampul ke CP.
-- Demo: repo publik terbuka dari browser incognito, `server/` dan `mobile/` terlihat.
+## 8. Data (SQLite)
+| Tabel | Isi utama |
+|---|---|
+| `users` | id, google_sub, email, nama, foto, username, peran (user/admin), telemetri, dibuat |
+| `sessions` | hash token, user, kedaluwarsa, perangkat |
+| `plans` | rencana agen (menggantikan snapshot JSON), status, audit, user |
+| `trips` | perjalanan selesai: rencana, jejak GPS diringkas, jarak, durasi, telat vs budget, catatan |
+| `saved_places` | tempat tersimpan (label Rumah/Kantor/lainnya), rute favorit |
+| `reviews` | ulasan tempat OSM: rating, teks, foto, status moderasi |
+| `place_reports` | laporan kondisi: jenis, waktu, kedaluwarsa |
+| `posts`, `comments`, `likes` | feed sosial |
+| `friendships` | permintaan dan status pertemanan |
+| `location_shares` | share lokasi: penerima, berakhir pada, posisi terakhir |
+| `moderation` | laporan konten, penolakan guardrail, keputusan admin |
+| `feedback`, `telemetry` | masukan pengguna, hitungan anonim |
 
-**[x] Task 1: Fondasi server**
-- ESM, TypeScript strict, Vitest, `createApp(deps)`, `GET /api/health`, `.env.example`, `legDurationsS` di SPEC.
+Semua tabel yang terkait pengguna ikut terhapus saat "Hapus akun".
 
-**[x] Task 2: Guard deterministik**
-- `validatePlan` dan `dwell.ts`. Semua 6 kode kegagalan dites.
+## 9. Kepatuhan aturan lomba
+| Aturan (guidebook) | Penerapan di v2 |
+|---|---|
+| Agen bukan chatbot, ada tool calling, dekomposisi tugas, HITL (hal. 6) | Tanya Albird selalu berakhir di tool dan rencana terstruktur; HITL di rencana, reroute, dan penguncian tujuan dari chat. |
+| Perangkat lunak utuh UI + backend (hal. 12) | App Android + backend di VPS. |
+| Repo publik, README 9 bagian (hal. 17, 20) | Repo `gilank-dev/albird-maps` publik; README 9 bagian di Task 37. |
+| APK di GitHub Release + backend aktif tanpa login atau dengan akun demo s.d. 19 Jan, diimbau 30 Jan (hal. 18, 20) | Akun demo Google + kode demo cadangan (bagian 6); Dokploy + n8n memantau sampai 30 Jan. |
+| QR poster ke preview tanpa login (hal. 8, 16, 21) | GitHub Pages `site/`. |
+| Data sintetis, tanpa data pribadi nyata di semua artefak (hal. 10, 17, 21) | Akun demo dan teman demo fiktif, posting dan ulasan seed fiktif, koridor demo area publik, tidak membaca kontak, EXIF dibuang. Sebelum rekam video, seed demo di-reset. |
+| Atribusi lisensi semua pustaka, data, model, font, aset (hal. 10, 17, 21) | Layar "Tentang > Lisensi" di app + README + proposal + pitch deck. |
+| Deklarasi penggunaan AI (hal. 10, 19, 26) | Surat orisinalitas dan layar Tentang menyebut Gemini, Antigravity, Kiro, dan 9router. |
+| Konten SARA/terlarang = diskualifikasi (hal. 10) | Guardrail input + moderasi + auto-sembunyi konten. |
+| Video 90 detik sampai 3 menit, 1-take, tanpa potongan (hal. 17) | Naskah bagian 12, target 2:40, latihan 5x. |
+| Setelah 6 Jan hanya restart, redeploy commit sama, isi kuota, tambah akun demo (hal. 20) | Freeze 1 Jan; commit rilis diberi tag `v1.0.0`; Dokploy dikunci ke tag itu. |
+| Semua presenter menguasai kode (hal. 22) | Walkthrough kode tiap Minggu (13, 20, 27 Des, 3 Jan) dan latihan Q&A. |
 
-**[x] Task 3: Provider mock + `GET /api/geocode`**
-- Provider sintetis deterministik, validasi query zod.
+## 10. Peta rubrik
+| Rubrik Preliminary | Bobot | Yang menjawabnya di v2 |
+|---|---|---|
+| Agen AI & kolaborasi manusia | 25% | 7 tool, loop dengan koreksi guard, Tanya Albird suara, guardrail berlapis, HITL di 3 titik, audit log terlihat. |
+| Fungsionalitas & kualitas teknis | 20% | Alur end-to-end stabil, login nyata, data tersimpan, tes otomatis server + mobile, README lengkap. |
+| Masalah & nilai solusi | 20% | Tetap satu pelanggan utama (komuter harian). Fitur sosial dan jurnal mendukung cerita: ulasan komunitas membuat saran agen lebih akurat, jurnal membuktikan waktu yang terselamatkan. |
+| Arsitektur | 15% | Diagram bagian 5, guardrail bagian 7, alasan tiap pilihan gratis. |
+| UI/UX & poster | 10% | Desain v2 mengikuti Stitch `3015955218925319842`, poster 4:5 + QR. |
+| Dampak & keberlanjutan | 10% | Statistik jurnal (menit dan km), metrik PRD, roadmap, kontribusi data ke OSM. |
 
-**[x] Task 4: Enam tool + loop agen**
-- Registry tool dengan skema zod sebagai sumber JSON Schema, loop maks 8 iterasi, `ScriptedLlm`, 9 skenario tes.
+## 11. Daftar task
 
-**[x] Task 5: API rencana + plan store**
-- Create, poll, approve, reject, cancel, timeout 60 detik, reroute dasar, rate limit, `HeuristicLlm` untuk dev.
+Status: [x] selesai, [ ] belum. Pemilik "Kiro" = agen kode, "AG" = Antigravity.
 
-- **[x] Task 5b: Hardening server dari audit (Gilank, 12 Des)**
-- Tujuan: menutup temuan 3, 5, 6, 7, 8, 10.
-- Panduan:
-  - `X-Device-Id` (UUID v4 tervalidasi) untuk batas 1 rencana berjalan dan rate limit per perangkat (10 per 10 menit). Rate limit IP 60 per 10 menit dengan IP dari `TRUSTED_PROXY_HOPS` (default 1), fallback alamat socket lewat `getConnInfo`.
-  - `RouteSummary.source: "ors" | "osrm" | "fallback" | "mock"`, kode guard `ROUTE_SOURCE_MISMATCH`, peringatan otomatis untuk sumber `fallback`.
-  - OVER_BUDGET memuat `suggestedBudgetMin` (dibulatkan ke atas ke kelipatan 5, maks 60).
-  - Reroute sesuai SPEC bagian 5: `visitedStopIds`, `elapsedS`, sisa budget dihitung server, registry hanya berisi singgahan yang belum dikunjungi, tool pencarian menolak menambah tempat, status `superseded`.
-  - Snapshot JSON atomik (tulis file sementara lalu rename, debounce 500 ms) di `DATA_DIR`, dimuat saat start.
-  - `GET /api/plans/:id?since=<n>` dan field `auditTotal`.
-  - Perencana kata kunci hanya aktif bila mock dan tanpa key.
-- Tes: lulus di `tests/hardening.test.ts` (dua perangkat di IP sama tidak saling memblokir; spoof `X-Forwarded-For` ditolak; `ROUTE_SOURCE_MISMATCH` ditolak; `suggestedBudgetMin`; reroute sisa singgahan/sisa budget/`superseded`; snapshot atomik restart recovery; `?since=`).
+### Fase 1 (selesai, app v1)
+- [x] Task 0: repo publik `gilank-dev/albird-maps`, MIT, LF. Sisa: pendaftaran reguler di dashboard (batas 4 Jan) dan konfirmasi templat sampul.
+- [x] Task 1 sampai 7: server (guard, 6 tool, loop agen, API rencana, hardening, klien Gemini/9router, provider ORS/Overpass/Open-Meteo/OSRM). 100 tes lulus.
+- [x] Task 9 sampai 14: app v1 (Expo Router, MapLibre WebView, 5 layar alur agen, mesin navigasi, simulasi GPS, reroute HITL). 24 tes lulus.
+- [x] Task 15 sebagian: layar Tiba, ikon, adaptive icon, splash.
+- Detail lengkap ada di `CHANGELOG.md` dan riwayat git (`63ad23d`).
 
-**[x] Task 6: Klien LLM (Gilank, 13 Des)**
-- Tujuan: `OpenAiCompatibleLlm` untuk Gemini resmi dan 9router.
-- Panduan:
-  - Env: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, opsional `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`.
-  - `ToolCall` diberi field opaque `providerMeta` untuk menyimpan `extra_content` (thought signature) dan mengirimnya kembali tanpa diubah.
-  - Fallback hanya dipilih di awal run bila endpoint utama gagal (5xx, timeout, 429). Setelah run memakai satu endpoint, endpoint itu dipakai sampai selesai.
-  - Timeout 20 detik per panggilan, retry 1x untuk error jaringan dan 5xx.
-  - System prompt: tambahan aturan niat makan saat budget di bawah 30 (`HeuristicLlm` dan prompt utama).
-- Tes: lulus di `tests/providers-live.test.ts` (round-trip `extra_content` + initial-call endpoint fallback lock + sanitasi `$schema`). Spike multi-turn live menanti `LLM_API_KEY` resmi Gemini.
+### Fase 2 (v2)
 
-**[x] Task 7: Provider nyata (Gilank, 14 sampai 16 Des)**
-- Tujuan: adaptor ORS (rute 3 profil + geocode), Overpass (koridor ±400 m + mirror fallback `maps.mail.ru` + `overpass.kumi.systems`), Open-Meteo (titik tengah rute), plus mode dev data terbuka tanpa API key (`DEV_OPEN_PROVIDERS=1` memakai OSRM + Photon/Nominatim).
-- Panduan: cache TTL 15 menit / cuaca 5 menit; timeout 8–14 detik; fallback garis lurus berlabel `source: "fallback"`.
-- Tes: lulus di `tests/providers-live.test.ts` (kontrak JSON ORS, OSRM, Photon, Overpass mirror fallback, Open-Meteo, dan fallback garis lurus) + smoke test koridor Stasiun Bogor -> Koin IPB.
-- Sisa opsional: jalankan dengan `ORS_API_KEY` + skrip `warm-cache` setelah key ORS diisi tim.
+**[ ] Task 20: Desain v2 (AG, 12 sampai 14 Des)**
+- Ekspor layar Stitch `3015955218925319842` ke `design/stitch/` (PNG + HTML bila ada).
+- Tulis ulang `DESIGN.md` v2 mengikuti `DESIGN_BRIEF.md`: 4 tab, peta penuh, bottom sheet, mode gelap navigasi, cahaya ambient, daftar layar lengkap.
+- Demo: Gilank menyetujui `DESIGN.md` v2 dan 20+ layar Stitch.
 
-**[ ] Task 8: Deploy VPS + monitoring n8n (Gilank, 16 sampai 17 Des)**
-- Tujuan: URL publik HTTPS stabil.
-- Panduan: Dockerfile multi-stage (node slim, user non-root); `docker-compose.yml` dengan `restart: unless-stopped`, volume `DATA_DIR`, port hanya ke `127.0.0.1`; daftarkan subdomain final di reverse proxy; `.env` di VPS; workflow n8n health 5 menit + alert; GitHub Actions typecheck + test tiap push; `deploy.sh` (git pull, compose up --build).
-- Butuh dari tim: OS VPS, status Docker, jenis reverse proxy, subdomain final, kanal alert.
-- Demo: `https://api.<domain>/api/health` dari HP; alert n8n terkirim saat container dimatikan.
+**[ ] Task 21: Fondasi data dan akun server (Kiro, 12 sampai 13 Des)**
+- SQLite + migrasi, pindahkan penyimpanan rencana dari snapshot JSON, `POST /api/auth/google` (verifikasi JWKS), sesi, middleware auth, `GET/PATCH /api/me`, `DELETE /api/me`, `GET /api/me/export`, kode demo juri (`DEMO_LOGIN`).
+- Tes: token palsu/kedaluwarsa/`aud` salah ditolak, akun baru dibuat sekali, hapus akun menghapus semua data, endpoint tanpa token 401.
 
-**[x] Task 9: Kerangka mobile + peta (Sabiyo, 12 sampai 16 Des)**
-- Tujuan: Expo Router di `src/app/`, token tema, klien API, `<AlbirdMap>`.
-- Panduan: cek docs Expo v58; pasang paket lewat `npx expo install`; `app.json`: nama "Albird Maps", slug `albird-maps`, `android.package` `id.albird.maps`; `<AlbirdMap>` memuat HTML MapLibre lokal dengan API `setRoutes`, `setPins`, `setUserPosition` via `postMessage`; atribusi OSM + OpenFreeMap selalu tampil; `EXPO_PUBLIC_API_URL`; `X-Device-Id` dibuat sekali dan disimpan; `npm run sync-types` + tes kesamaan tipe.
-- Tes: `npx tsc --noEmit`, `npx expo lint`.
-- Demo: di Expo Go, peta tampil dan banner status server.
+**[ ] Task 22: Google Cloud + build native (Gilank + Kiro, 12 sampai 14 Des)**
+- Project Google Cloud gratis, OAuth client Web + Android (SHA-1), layar persetujuan "In production", API key Gemini dibatasi ke Generative Language API.
+- Pasang `react-native-nitro-google-signin`, workflow GitHub Actions yang membangun APK dev dan rilis.
+- Demo: login Google berhasil di HP fisik dari APK hasil GitHub Actions.
 
-**[x] Task 10: Layar Rencana "Mau ke mana?" (Sabiyo + desain Abdhi, 17 sampai 19 Des)**
-- FR-01, FR-02. Pencarian tujuan debounce 400 ms menjadi chip gembok; asal GPS atau titik peta; moda; chip budget; chip niat + teks bebas; tombol "Susun Rute Singgah" nonaktif sampai valid; catatan revisi terlampir saat kembali dari Tolak.
-- Tes: validasi form. Demo: kirim form, dapat `planId`.
+**[ ] Task 23: Onboarding (Kiro, 14 sampai 15 Des)**
+- Welcome animasi, login Google (latar blur), Syarat & Privasi wajib, pilihan telemetri, izin lokasi dengan penjelasan, state error login dan cadangan kode demo.
 
-**[x] Task 11: Layar Agen Bekerja (Sabiyo, 20 sampai 21 Des)**
-- FR-03. Polling dengan `since`; ikon per jenis langkah; tanda berhasil/ditolak; kalimat ramah per tool; pose maskot mencari; timer; tombol batal setelah 30 detik; error Bahasa Indonesia dengan "Coba Lagi" / "Ubah Rencana".
-- Tes: pemetaan AuditEntry ke teks UI. Demo: audit log mengalir, penolakan guard terlihat.
+**[ ] Task 24: Kerangka 4 tab + tema (Kiro, 15 sampai 16 Des)**
+- Navigasi bawah `Maps | Social | Jurnal | Akun` dengan avatar Google, token tema v2 dari `DESIGN.md` v2, tema Terang/Gelap/Otomatis.
 
-**[x] Task 12: Layar Persetujuan "Setuju sama rutenya?" (Sabiyo + Abdhi, 22 sampai 24 Des)**
-- FR-04. Rute dasar abu-abu putus-putus vs usulan solid, pin bernomor; Meteran Budget; kartu singgahan; "Setujui & Mulai Navigasi"; "Tolak & Revisi" dengan chip catatan; empty state 0 singgahan dengan saran `suggestedBudgetMin` atau lanjut rute dasar; peringatan sumber cadangan.
-- Tes: format durasi/jarak, perhitungan meteran. Demo: setujui satu rencana, tolak dan revisi satu rencana.
+**[ ] Task 25: Maps home baru (Kiro, 16 sampai 19 Des)**
+- Peta penuh, kolom "Mau ke mana, {nama}?", riwayat pencarian, chip kategori, pil cuaca, tombol lokasi saya, bottom sheet (peek, setengah, penuh) "Di sekitarmu", kartu pratinjau tempat, detail tempat, pintasan Rumah/Kantor.
+- Server: `GET /api/places/nearby`, `GET /api/places/:id`.
 
-**[x] Task 13a: Logika navigasi murni (Gilank, 18 sampai 20 Des)**
-- Modul TypeScript tanpa UI di `mobile/src/nav/` (`geo.ts`, `engine.ts`): interpolasi posisi simulasi sepanjang geometri, pemisahan jalur selesai/sisa, langkah berikutnya (`getCurrentStep`), sisa jarak dan ETA, progres singgahan, auto-tandai singgahan dalam 50 m, tiba dalam 50 m, dan detektor keluar jalur (`evaluateOffRoute` aturan temuan 11).
-- Tes: lulus di `mobile/tests/nav-engine.test.ts`.
+**[ ] Task 26: Tanya Albird (Kiro, 19 sampai 21 Des)**
+- Chat teks + suara, guardrail input, klasifikasi niat, penguncian tujuan oleh pengguna, jawaban berbasis tool (kartu tempat, cuaca), dan pembuatan rencana agen dari chat.
+- Server: `POST /api/chat`, tool ke-7 `get_place_signals`.
+- Tes: permintaan di luar topik dan berbahaya ditolak dan tercatat; tujuan tidak pernah terkunci tanpa ketukan pengguna.
 
-**[x] Task 13b: Layar Navigasi + simulasi GPS (Sabiyo, 25 sampai 27 Des)**
-- FR-05. `mobile/src/app/navigate/[planId].tsx`: banner instruksi belok gelap Charcoal Plum, kontrol peta ikuti posisi & sakelar Simulasi/GPS Asli, sisa jarak/waktu/jam tiba, stepper singgahan, sakelar simulasi 1x / 5x / 15x memakai Task 13a.
+**[ ] Task 27: Alur agen versi v2 (Kiro, 21 sampai 23 Des)**
+- Layar v1 (Rencana, Agen Bekerja, Persetujuan) dipindah ke bottom sheet di atas peta sesuai Stitch; HITL ringkas satu baris dengan detail bisa dibuka; guard `PLACE_REPORTED_CLOSED`.
 
-**[x] Task 14: Gerbang reroute (Sabiyo + Gilank, 27 sampai 28 Des)**
-- FR-06. Banner keluar jalur non-destruktif, rute aktif tidak berubah diam-diam; "Susun Rute Ulang ke [tujuan]" mengirim `rerouteFromPlanId`, `visitedStopIds`, `elapsedS`; "Abaikan & Tetap di Rute Ini"; tombol uji "Simulasikan Keluar Jalur"; fallback 404 membuat rencana baru ke tujuan yang sama dengan pesan jujur (`rerouteNotice`).
+**[ ] Task 28: Navigasi v2 (Kiro, 23 sampai 24 Des)**
+- Peta gelap, banner belokan hijau gaya Google Maps, notifikasi berjalan (belokan + ETA), layar Tiba dengan "Laporan Rute Kamu" dan simpan ke Jurnal.
 
-**[ ] Task 15: Tiba, aset, polish (Abdhi + Sabiyo, 26 sampai 31 Des)**
-- [x] Layar Tiba + ringkasan (`mobile/src/app/arrived/[planId].tsx`), ikon vektor SVG (`src/components/Icons.tsx`), aset PNG + adaptive icon + splash (`expo-splash-screen`), kontras WCAG AA, >= 48 dp, nol warning lint, 20/20 `expo-doctor`.
-- [ ] Build APK EAS `preview` dan uji di 2 HP Android fisik.
+**[ ] Task 29: Ulasan dan laporan kondisi (Kiro, 20 sampai 22 Des)**
+- Tulis ulasan (rating, teks, foto), laporan kondisi dengan kedaluwarsa, tampil di detail tempat, dipakai agen. Server: endpoint ulasan, laporan, unggah media.
 
-**[ ] Task 16: Uji ketahanan (Javier memimpin, mulai 18 Des tiap 2 hari, sesi penuh 29 sampai 31 Des)**
-- 3 skenario demo 5x berturut-turut; koneksi lambat; GPS ditolak; key LLM salah; Gemini, 9router, ORS, atau Overpass mati; restart container saat rencana berjalan; dua HP di WiFi yang sama merencanakan bersamaan. Semua harus memberi pesan jelas tanpa crash.
-- Demo: checklist QA hijau.
+**[ ] Task 30: Jurnal (Kiro, 24 sampai 26 Des)**
+- Timeline, detail perjalanan (peta jejak, singgahan, telat vs budget, catatan), statistik + grafik per hari/minggu/bulan/tahun. P1: ekspor GPX.
 
-**[ ] Task 17: Berkas lomba (semua, 1 sampai 5 Jan)**
-- README 9 bagian persis (header, key feature, tech stack, prerequisites, env var, getting started, usage example, demo credential: "tidak perlu akun", license & acknowledgments dengan atribusi OSM, OpenFreeMap, ORS, Overpass, Open-Meteo, Gemini, MapLibre, Expo, Hono); GitHub Release APK v1.0; halaman `site/` di GitHub Pages; poster 4:5 1080x1350 + QR; video 1-take 2:30 sampai 2:50, 720p+ (alur, audit log, gerbang persetujuan, reroute); proposal 10 halaman; surat orisinalitas dengan deklarasi AI; nama file `SoftDev_[Tim]_[Ketua]_...`; submit 5 Jan dan cek semua tautan dari browser incognito.
-- Butuh dari tim: nama tim, nama ketua, koridor demo.
+**[ ] Task 31: Akun (Kiro, 26 sampai 27 Des)**
+- Profil, tempat & rute favorit, preferensi, tema, privasi & keamanan (telemetri, sesi aktif, ekspor, hapus akun), bantuan (Docs, FAQ, Support ke GitHub Pages), feedback, tentang (lisensi + deklarasi AI), logout.
 
-**[ ] Task 18: Persiapan Final (sampai 17 Jan, tanpa mengubah kode)**
-- Pitch deck 10 menit dengan daftar lisensi dan deklarasi AI; video cadangan; VPS dan n8n dipantau harian sampai 30 Jan (hanya restart dan redeploy commit yang sama); walkthrough kode tiap Minggu sejak 13 Des; latihan Q&A ("kenapa guard tidak di prompt?", "bagaimana kalau LLM mengarang tempat?", "kenapa self-host?", "kenapa koordinat tidak dikirim ke AI?").
+**[ ] Task 32: Social P1 (Kiro, 27 sampai 29 Des)**
+- Feed, posting (teks, foto, tag tempat/rute), suka, komentar, laporkan, teman lewat `@username` dan QR, share lokasi 10 mnt/30 mnt/24 jam.
 
-## 7. Jadwal ringkas
-| Tanggal | Gilank | Sabiyo | Abdhi | Javier |
-|---|---|---|---|---|
-| 12 sampai 13 Des | Task 0, 5b, 6 | Task 9 | Design system, maskot SVG | Riset data, pilih koridor demo |
-| 14 sampai 17 Des | Task 7, 8 | Task 9 selesai, Task 10 mulai | Layar Rencana dan Persetujuan | Skenario uji, naskah video draf |
-| 18 sampai 24 Des | Task 13a, bantu integrasi API | Task 10, 11, 12 | Pose maskot, ikon adaptive | Uji kecil tiap 2 hari |
-| 25 sampai 31 Des | Task 14 (server), hardening | Task 13b, 14, 15 | Task 15 polish | Task 16 sesi penuh |
-| 1 sampai 5 Jan | Proposal, README | Release APK, deploy final | Poster, halaman QR, edit | Rekam video, latihan |
+**[ ] Task 33: Admin + n8n (Kiro + Gilank, 29 sampai 30 Des)**
+- Layar Admin (antrean moderasi, penolakan guardrail, sembunyikan konten), ringkasan harian n8n ke Telegram, health check 5 menit.
 
-## 8. Hal yang masih dibutuhkan dari tim
+**[ ] Task 34: Deploy Dokploy (Gilank + Kiro, mulai 16 Des, final 31 Des)**
+- Dockerfile, aplikasi Dokploy dari repo GitHub, domain final + HTTPS Traefik, volume SQLite + media, backup harian SQLite, tag rilis.
+- Butuh dari tim: akses Dokploy, domain/subdomain final.
+
+**[ ] Task 35: Seed data demo sintetis (Javier + Kiro, 28 sampai 30 Des)**
+- Akun demo, 5 teman fiktif, posting dan ulasan fiktif di koridor demo, skrip reset seed.
+
+**[ ] Task 36: Uji ketahanan (Javier, tiap 2 hari mulai 18 Des, penuh 29 sampai 31 Des)**
+- Skenario demo 5x berturut-turut, login gagal, jaringan lambat, izin ditolak, key LLM salah, provider mati, restart container, 2 HP bersamaan, konten SARA ditolak.
+
+**[ ] Task 37: Berkas lomba (semua, 1 sampai 5 Jan)**
+- README 9 bagian, GitHub Release APK v1.0.0, `site/` GitHub Pages (landing, Syarat, Privasi, Docs, FAQ), poster 4:5 + QR, video 1-take, proposal 10 halaman, surat orisinalitas + deklarasi AI, penamaan `SoftDev_[NamaTim]_[NamaKetua]_...`, submit 5 Jan.
+
+**[ ] Task 38: Persiapan Final (sampai 17 Jan, tanpa mengubah kode)**
+- Pitch deck 10 menit + lisensi + deklarasi AI, video cadangan, pemantauan harian sampai 30 Jan, latihan Q&A.
+
+## 12. Naskah video 1-take (target 2:40)
+| Waktu | Adegan |
+|---|---|
+| 0:00 | Welcome animasi, masuk dengan akun Google demo. |
+| 0:15 | Maps home: sapaan nama, pil cuaca, "Di sekitarmu". |
+| 0:25 | Tanya Albird dengan suara: "ke kampus, sempat sarapan dan isi bensin, telat maksimal 20 menit". Agen mengusulkan tujuan, pengguna mengunci. |
+| 0:45 | Albird lagi nyari: audit log tool call, satu penolakan guard OVER_BUDGET, agen memperbaiki sendiri. |
+| 1:10 | Setuju sama rutenya: rute dasar vs usulan, Meteran Budget, ulasan komunitas di kartu singgahan. Setujui. |
+| 1:30 | Navigasi gelap + simulasi 15x, notifikasi berjalan, simulasi keluar jalur, gerbang reroute, setujui. |
+| 2:00 | Tiba: Laporan Rute Kamu, tersimpan ke Jurnal, statistik. |
+| 2:15 | Tulis ulasan singkat dan laporan RAMAI; tunjukkan posting ditolak guardrail karena kata kasar. |
+| 2:30 | Social sekilas dan Akun: privasi, hapus akun, lisensi. |
+| 2:40 | Selesai. |
+
+## 13. Jadwal ringkas
+| Tanggal | Kiro | Antigravity | Gilank | Sabiyo | Abdhi | Javier |
+|---|---|---|---|---|---|---|
+| 12 sampai 14 Des | Task 21, 22 | Task 20 | Google Cloud, Dokploy | Uji APK dev di HP | Review desain v2 | Riset, koridor demo |
+| 15 sampai 19 Des | Task 23, 24, 25 | Revisi desain | Task 34 awal | Uji layar baru | Maskot pose, ikon | Skenario uji |
+| 20 sampai 24 Des | Task 26, 27, 28, 29 | Aset tambahan | Review kode | Uji navigasi | Poster draf | Uji tiap 2 hari |
+| 25 sampai 31 Des | Task 30, 31, 32, 33, 35 | Polish | Task 34 final | Uji 2 HP | Poster, halaman QR | Task 36 penuh |
+| 1 sampai 5 Jan | Perbaikan bug saja, README | - | Proposal, submit | Release APK | Video edit | Rekam video, latihan |
+
+Aturan prioritas: bila sampai 24 Des Task 21 sampai 29 belum hijau, Task 32 dan 33 turun ke P2 dan tidak dikerjakan.
+
+## 14. Risiko
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Layar OAuth masih "Testing" saat dinilai | Juri tidak bisa masuk, karya tidak dinilai | Ubah ke "In production" di Task 22, uji dengan akun Google lain sebelum submit. |
+| SHA-1 rilis tidak didaftarkan | Login gagal di APK rilis | Daftarkan SHA-1 debug dan rilis; uji APK rilis, bukan hanya dev. |
+| Lingkup terlalu besar | Fitur setengah jadi | Prioritas P0/P1/P2, aturan turun prioritas 24 Des, fitur belum siap disembunyikan. |
+| Konten sosial berisi SARA atau data pribadi | Diskualifikasi | Guardrail input, moderasi, seed fiktif, reset seed sebelum rekam. |
+| Kuota ORS 2.000/hari atau Gemini habis | Agen gagal | Cache, rate limit per akun, cadangan OSRM dan 9router. |
+| VPS mati saat penilaian | Tidak bisa diuji | Dokploy restart otomatis, n8n alert, backup SQLite harian. |
+| Expo Go tidak bisa login Google | Pengembangan melambat | APK dev dari GitHub Actions; mode dev server menerima kode demo agar UI non-login tetap bisa diuji. |
+
+## 15. Masih dibutuhkan dari tim
 | Item | Untuk task | Pemilik |
 |---|---|---|
-| API key Gemini resmi (disimpan di `server/.env`, tidak dikirim di chat) | 6 | Gilank |
-| Base URL 9router dan nama model (opsional) | 6 | Gilank |
-| OS VPS, Docker, jenis reverse proxy, subdomain final | 8 | Gilank |
-| Kanal alert n8n (Telegram, WhatsApp, atau email) | 8 | Gilank |
-| API key ORS | 7 | Sabiyo |
-| Koridor demo (area publik) | 7, 16, 17 | Javier |
-| Nama tim dan nama ketua | 17 | Gilank |
+| Akses Google Cloud (project baru, gratis) | 22 | Gilank |
+| Akses Dokploy di VPS + domain/subdomain final | 34 | Gilank |
+| API key Gemini (di `server/.env`, jangan dikirim di chat) | 22, 26 | Gilank |
+| API key ORS | 7, 25 | Sabiyo |
+| Bot Telegram untuk alert n8n | 33 | Gilank |
+| Ekspor layar Stitch `3015955218925319842` | 20 | Gilank lewat Antigravity |
+| Koridor demo dan data seed fiktif | 35 | Javier |
+| Nama tim (sketsa: "Reverse Engineer"?) dan nama ketua | 23, 37 | Gilank |
 
-## 9. Log keputusan
+## 16. Log keputusan
 | Tanggal | Keputusan | Menggantikan |
 |---|---|---|
 | 11 Des | Peta MapLibre GL JS di WebView + OpenFreeMap | PLAN.md (Leaflet), MASTER_PLAN opsi A |
 | 11 Des | HITL C1 + C2 | MASTER_PLAN opsi C |
-| 11 Des | ORS + Overpass + Open-Meteo, tanpa TomTom | MASTER_PLAN opsi B, PRD bagian 11 (TomTom/Pelias) |
-| 11 Des | Hosting VPS tim + n8n monitoring | MASTER_PLAN opsi hosting (Render, Workers, Railway) |
-| 11 Des | Gemini resmi lewat endpoint OpenAI-compatible, 9router cadangan | IMPLEMENTATION_PLAN revisi 1 (9router utama) |
-| 11 Des | Snapshot JSON, tanpa database | PLAN.md (Supabase) |
-| 11 Des | Default budget 20 mnt gabungan (rute + mampir), persetujuan tingkat rencana, waktu tempuh statis | PRD bagian 12 pertanyaan 1 sampai 3 |
-| 11 Des | Tombol "Setujui & Mulai Navigasi" dan "Tolak & Revisi" | PLAN.md dan MASTER_PLAN (Setujui / Ubah / Tolak) |
-| 11 Des | Reroute memakai singgahan tersisa dan sisa budget | IMPLEMENTATION_PLAN revisi 1 (budget penuh) |
-| 11 Des | `DEV_OPEN_PROVIDERS=1` (OSRM + Photon/Nominatim + Overpass + Open-Meteo) untuk demo nyata tanpa key sebelum `MOCK_PROVIDERS=0` (ORS + Gemini) | Mode mock murni saat key ORS/Gemini belum diisi |
+| 11 Des | ORS + Overpass + Open-Meteo, tanpa TomTom | MASTER_PLAN opsi B |
+| 11 Des | Gemini resmi lewat endpoint OpenAI-compatible, 9router cadangan | Revisi 1 (9router utama) |
+| 11 Des | Default budget 20 mnt gabungan, persetujuan tingkat rencana, waktu tempuh statis | PRD bagian 12 lama |
+| 11 Des | Reroute memakai singgahan tersisa dan sisa budget | Revisi 1 |
+| 11 Des | `DEV_OPEN_PROVIDERS=1` untuk uji data nyata tanpa key | Mode mock murni |
+| 11 Des (rev 3) | Lingkup super app 4 tab (Maps, Social, Jurnal, Akun) mengikuti sketsa dan Stitch `3015955218925319842` | Revisi 2 (satu alur, tanpa login, tanpa sosial) |
+| 11 Des (rev 3) | Login Google wajib (Credential Manager), dengan akun demo dan kode demo cadangan | PRD non-goal "tanpa dinding login" |
+| 11 Des (rev 3) | Semua layanan gratis; Google Maps SDK diganti MapLibre bergaya Google Maps | Sketsa (Google Maps SDK) |
+| 11 Des (rev 3) | SQLite + folder media di VPS | Snapshot JSON tanpa database |
+| 11 Des (rev 3) | Hosting Dokploy di VPS Debian | Docker Compose + reverse proxy manual |
+| 11 Des (rev 3) | Build APK lewat GitHub Actions | EAS sebagai jalur utama + Expo Go |
+| 11 Des (rev 3) | Tidak membaca kontak, kalender, semua file; izin diminta saat dibutuhkan | Daftar izin di sketsa |
+| 11 Des (rev 3) | Guardrail berlapis + guard `PLACE_REPORTED_CLOSED` + moderasi | Guard deterministik saja |

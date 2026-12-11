@@ -4,14 +4,14 @@
 
 Tech League 2026, Software Development (GDG on Campus IPB University).
 
-> Status: alur penuh E2E (`Mau ke mana?` -> `Albird lagi nyari...` -> `Setuju sama rutenya?` -> `Navigasi & Simulasi GPS` -> `Gerbang Reroute` -> `Tiba`) dan backend hardening + provider terbuka sudah berjalan. Berkas lomba & APK release disusun di Task 15–17 ([rencana](docs/IMPLEMENTATION_PLAN.md)).
+> Status: v1 (alur agen penuh `Mau ke mana?` -> `Albird lagi nyari...` -> `Setuju sama rutenya?` -> `Navigasi & Simulasi GPS` -> `Gerbang Reroute` -> `Tiba`) sudah berjalan. v2 sedang dikerjakan: login Google, 4 tab Maps, Social, Jurnal, Akun, dan Tanya Albird suara ([rencana v2](docs/IMPLEMENTATION_PLAN.md)).
 
 ## Struktur repo
 | Folder | Isi |
 |---|---|
 | `server/` | Backend agen (Hono + TypeScript): loop agen, 6 tool, guard deterministik, ORS/OSRM/Overpass/Open-Meteo, API rencana & snapshot |
 | `mobile/` | App Android (Expo SDK 58 + Expo Router + MapLibre WebView): 5 layar utama, engine navigasi murni, ikon SVG |
-| `docs/` | PRD, kontrak API (SPEC), rencana implementasi, [changelog](docs/CHANGELOG.md) |
+| `docs/` | PRD, kontrak API (SPEC), rencana implementasi, [brief desain v2](docs/DESIGN_BRIEF.md), [changelog](docs/CHANGELOG.md) |
 | `DESIGN.md` | Design system visual ("Warm Tactile Cartography", WCAG 2.2 AA) |
 | `assets/` | Referensi maskot dan ikon Albird |
 

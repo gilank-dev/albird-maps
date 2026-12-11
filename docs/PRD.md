@@ -2,9 +2,9 @@
 
 - **Nama Produk:** Albird Maps
 - **Platform Utama:** Android ( cakupan peta global berbasis data terbuka )
-- **Versi Dokumen:** 1.0 (11 Desember 2026)
-- **Status:** Draft Siap Review Produk & Engineering
-- **Dokumen Terkait:** [SPEC.md](./SPEC.md) (Kontrak API & Tipe), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) (Keputusan Teknis, Task & Jadwal), [MASTER_PLAN.md](./MASTER_PLAN.md) (Riset & Kepatuhan Lomba)
+- **Versi Dokumen:** 2.0 (11 Desember 2026). Versi 1.0 hanya mencakup alur agen singgahan; versi 2.0 menambah login Google, Maps lengkap, Tanya Albird, komunitas, Jurnal, dan Akun sesuai skema awal tim (sketsa `scratch.png` dan Stitch `3015955218925319842`).
+- **Status:** Draft v2, menunggu review tim
+- **Dokumen Terkait:** [SPEC.md](./SPEC.md) (Kontrak API & Tipe), [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) (Keputusan Teknis, Task & Jadwal), [DESIGN_BRIEF.md](./DESIGN_BRIEF.md) (Arah Visual v2), [MASTER_PLAN.md](./MASTER_PLAN.md) (Riset & Kepatuhan Lomba)
 
 ---
 
@@ -13,6 +13,11 @@
 **Albird Maps** adalah aplikasi navigasi Android berbasis agen AI untuk perjalanan harian dari titik A ke titik B yang membutuhkan singgahan urusan singkat di sepanjang jalur (*corridor errand chaining*).
 
 Berbeda dari aplikasi peta konvensional yang hanya mencari rute tercepat satu titik atau asisten percakapan bebas yang rawan mengubah tujuan, Albird Maps menggabungkan penalaran agen AI (*task decomposition* dan *tool calling*) dengan pengaman matematis di tingkat kode (*Destination Lock* dan *Detour Budget*) serta gerbang persetujuan manusia (*Human-in-the-Loop Approval Gate*). Pengguna memegang kendali penuh: tujuan utama tidak pernah berubah, batas waktu keterlambatan dihitung ulang secara deterministik, dan rute navigasi hanya aktif setelah disetujui pengguna.
+
+Di versi 2.0, inti agen tersebut dibungkus dalam app peta harian dengan 4 tab (**Maps, Social, Jurnal, Akun**) dan login Google. Fitur pendukung tidak mengubah pelanggan utama (komuter harian); fitur itu memperkuat inti agen:
+- **Ulasan dan laporan kondisi komunitas** menjadi sinyal bagi agen, sehingga tempat yang dilaporkan tutup tidak diusulkan.
+- **Tanya Albird** (teks dan suara) memudahkan memberi niat perjalanan sambil tetap melewati guardrail dan penguncian tujuan oleh manusia.
+- **Jurnal** membuktikan manfaat: jarak, jumlah perjalanan, dan seberapa sering perjalanan tetap dalam batas telat.
 
 ---
 
@@ -66,12 +71,19 @@ Saat ini, menyisipkan singgahan di tengah perjalanan memaksa pengguna melakukan 
 4. **Navigasi Aktif & Pemulihan Keluar Jalur yang Aman:** Mendukung panduan langkah perjalanan (*step-by-step*), mode simulasi pergerakan GPS untuk pengujian tanpa berkendara fisik, serta usulan hitung ulang rute saat keluar jalur yang tetap mempertahankan tujuan awal dan wajib melewati persetujuan manusia.
 5. **Kesiapan Cakupan Global yang Jujur:** Berfungsi di seluruh dunia di atas jaringan jalan terbuka, sambil menyatakan secara jujur ketika atribut lokal (seperti jam buka toko) belum tersedia di basis data peta.
 
-### Non-Sasaran Eksplisit v1.0 (Non-Goals)
-1. **Bukan Aplikasi Media Sosial atau Jurnal Wisata:** Tidak ada linimasa sosial, komentar publik, sistem pengikut, atau buku harian perjalanan (menjaga produk tetap murni aplikasi navigasi).
+### Sasaran Tambahan v2.0
+6. **Satu Akun Google untuk Semua Data:** Login Google wajib, sehingga jurnal, tempat favorit, ulasan, dan teman tersimpan aman di server dan bisa dihapus pengguna kapan saja.
+7. **App Peta Harian yang Hidup:** Peta penuh layar dengan pencarian, tempat sekitar, kartu dan detail tempat, cuaca, dan rute alternatif, sehingga app berguna setiap hari, bukan hanya saat butuh singgahan.
+8. **Komunitas yang Membuat Agen Lebih Akurat:** Ulasan, foto, dan laporan kondisi tempat yang dimoderasi, dipakai agen sebagai sinyal saat memilih singgahan.
+
+### Non-Sasaran Eksplisit (Non-Goals)
+1. **Bukan Jejaring Sosial Umum:** Fitur sosial terbatas pada teman, posting perjalanan/tempat, ulasan, dan share lokasi sementara. Tidak ada pesan langsung, iklan, atau algoritma feed berbayar. *(Diubah di v2.0: v1.0 melarang semua fitur sosial dan jurnal.)*
 2. **Bukan Sistem Dispatch Logistik Multi-Drop B2B (>3 Titik):** Tidak mencakup optimasi *Vehicle Routing Problem* puluhan paket kurir, pemindaian resi, atau bukti foto pengiriman (*proof of delivery*).
-3. **Tanpa Dinding Login Wajib:** Pengguna dapat langsung merencanakan dan menjalankan navigasi pada sesi perangkat tanpa dipaksa membuat akun terlebih dahulu.
-4. **Tanpa Pemrosesan Pembayaran di Dalam Aplikasi:** Tidak memproses pembayaran makanan, bahan bakar, atau reservasi berbayar pada v1.0.
-5. **Tanpa Sintesis Suara Turn-by-Turn Penuh & Aplikasi Native iOS:** Panduan perjalanan v1.0 berfokus pada kartu instruksi langkah visual dan peta di Android (serta pratinjau web bila diaktifkan).
+3. **Tanpa Login Selain Google:** Tidak ada daftar email/kata sandi atau login media sosial lain. Kode demo juri hanya cadangan saat Google Sign-In gagal di perangkat penilai. *(Diubah di v2.0: v1.0 tidak mewajibkan login.)*
+4. **Tanpa Pemrosesan Pembayaran di Dalam Aplikasi:** Tidak memproses pembayaran makanan, bahan bakar, atau reservasi berbayar.
+5. **Tanpa Sintesis Suara Turn-by-Turn Penuh & Aplikasi Native iOS:** Panduan perjalanan berfokus pada banner belokan visual, peta, dan notifikasi berjalan di Android. Input suara tersedia lewat Tanya Albird.
+6. **Tanpa Akses Kontak, Kalender, atau Semua File:** Teman ditambahkan lewat `@username` atau kode QR. Izin hanya diminta saat fiturnya dipakai.
+7. **Tanpa Layanan Berbayar:** Semua layanan pihak ketiga memakai tier gratis tanpa kartu kredit atau self-host di VPS tim; Google Maps SDK tidak dipakai karena mewajibkan billing.
 
 ---
 
@@ -163,6 +175,64 @@ flowchart TD
   - Apabila penyedia rute utama mengalami gangguan atau batas kuota, sistem menampilkan pemberitahuan status yang jelas (atau menggunakan estimasi cadangan yang diberi label eksplisit **"Estimasi jarak garis lurus / cadangan"**), bukan layar kosong atau *crash*.
   - Rute dasar dan rute usulan selalu dihitung dengan sumber yang sama, sehingga tambahan waktu yang ditampilkan tidak pernah berasal dari perbandingan dua sumber berbeda.
 
+### FR-08: Onboarding & Login Google Wajib (v2.0)
+- **User Story:** Sebagai pengguna baru, saya ingin masuk sekali dengan akun Google dan memahami apa yang dilakukan app dengan data saya sebelum memakainya.
+- **Acceptance Criteria:**
+  - Welcome animasi, lalu tombol "Masuk dengan Google" sebagai satu-satunya cara masuk. Server memverifikasi ID token Google (tanda tangan, `aud`, `iss`, `exp`, `email_verified`) dan menerbitkan token sesi 30 hari.
+  - Syarat Layanan dan Kebijakan Privasi wajib disetujui sebelum masuk app; versi web tersedia tanpa login di GitHub Pages.
+  - Telemetri default mati dan bisa diubah di Akun.
+  - Izin diminta saat dibutuhkan dengan penjelasan (lokasi, notifikasi, mikrofon, kamera/foto). Menolak izin tidak membuat app macet: ada alternatif (pilih lokasi di peta, ketik alih-alih suara).
+  - Bila Google Sign-In gagal, layar error menampilkan "Coba lagi" dan cadangan "Masuk dengan kode demo juri" (hanya aktif bila server mengizinkan).
+
+### FR-09: Maps Harian (v2.0)
+- **User Story:** Sebagai komuter, saya ingin membuka app dan langsung melihat peta, cuaca, dan tempat di sekitar, lalu mencari tujuan dengan cepat.
+- **Acceptance Criteria:**
+  - Peta penuh layar dengan kolom "Mau ke mana, {nama}?", chip kategori, pil cuaca, tombol lokasi saya, dan bottom sheet bertingkat "Di sekitarmu" (tempat sekitar, riwayat, Rumah/Kantor).
+  - Kartu pratinjau dan detail tempat menampilkan jam buka apa adanya atau "Jam buka belum terverifikasi", rating dan ulasan komunitas, laporan kondisi terbaru beserta waktunya, dan tindakan Rute ke sini, Jadikan singgahan, Simpan, Tulis ulasan, Laporkan kondisi.
+  - Pilihan rute Tercepat dan Terpendek bila penyedia rute mengembalikan alternatif.
+
+### FR-10: Tanya Albird (Teks & Suara) dengan Guardrail Berlapis (v2.0)
+- **User Story:** Sebagai pengendara, saya ingin menyampaikan niat perjalanan dengan suara atau teks singkat tanpa mengisi form.
+- **Acceptance Criteria:**
+  - Input suara memakai pengenal suara bawaan Android; transkrip bisa diedit sebelum dikirim.
+  - Setiap pesan melewati guardrail input (panjang, kata kasar/SARA, data pribadi disamarkan, pola prompt injection) dan klasifikasi niat. Permintaan di luar topik atau berbahaya ditolak dengan alasan yang sopan dan dicatat di log moderasi.
+  - Jawaban selalu berasal dari tool (kartu tempat, cuaca, kandidat tujuan, rencana). Agen tidak pernah mengunci tujuan sendiri; pengguna mengetuk kandidat untuk menguncinya, lalu alur FR-02 sampai FR-06 berjalan.
+
+### FR-11: Ulasan & Laporan Kondisi Komunitas (v2.0)
+- **User Story:** Sebagai pengguna, saya ingin membagikan kondisi tempat (tutup, stok habis, ramai, info salah) dan ulasan supaya rekomendasi untuk komuter lain lebih akurat.
+- **Acceptance Criteria:**
+  - Ulasan berisi rating 1 sampai 5, teks maks 500 karakter, dan foto opsional (dikompres di HP, metadata lokasi foto dibuang).
+  - Laporan kondisi kedaluwarsa otomatis (TUTUP 3 jam, STOK HABIS 2 jam, RAMAI 1 jam, INFO SALAH sampai ditinjau admin).
+  - Agen menerima rating dan laporan sebagai sinyal; guard menolak singgahan dengan laporan TUTUP dari minimal 2 pengguna berbeda dalam 3 jam (`PLACE_REPORTED_CLOSED`).
+  - Konten yang dilaporkan 3 pengguna berbeda disembunyikan sampai ditinjau admin.
+
+### FR-12: Social (v2.0, P1)
+- **User Story:** Sebagai pengguna, saya ingin berbagi perjalanan dan tempat dengan teman dan membagikan lokasi sementara saat dalam perjalanan.
+- **Acceptance Criteria:**
+  - Feed Teman dan Kota, posting teks + foto + tag tempat/rute, suka, komentar, laporkan.
+  - Teman ditambah lewat `@username` atau kode QR, dengan permintaan yang harus diterima.
+  - Share lokasi ke teman tertentu selama 10 menit, 30 menit, atau 24 jam, bisa dihentikan kapan saja, dengan indikator aktif yang selalu terlihat.
+
+### FR-13: Jurnal Perjalanan (v2.0)
+- **User Story:** Sebagai komuter, saya ingin melihat riwayat perjalanan dan statistik untuk tahu seberapa sering saya tiba tepat waktu.
+- **Acceptance Criteria:**
+  - Perjalanan yang tiba tersimpan otomatis (bisa dimatikan) dengan jejak yang diringkas, singgahan, jarak, durasi, telat vs budget, dan catatan.
+  - Statistik dan grafik per hari, minggu, bulan, tahun.
+  - Ekspor GPX per perjalanan (P1).
+
+### FR-14: Akun, Privasi & Bantuan (v2.0)
+- **User Story:** Sebagai pemilik data, saya ingin mengatur profil, preferensi, dan privasi saya, serta bisa menghapus akun.
+- **Acceptance Criteria:**
+  - Profil (nama dan foto Google, `@username`, skor kontribusi), tempat dan rute favorit, preferensi (moda, budget default, suara, satuan), tema (Otomatis, Terang, Gelap).
+  - Privasi & keamanan: telemetri, pengaturan share lokasi, sesi aktif, ekspor data (JSON), hapus akun yang menghapus semua data terkait.
+  - Bantuan (Docs, FAQ, Support), feedback, dan Tentang (versi, tim, lisensi pihak ketiga, deklarasi penggunaan AI). Logout.
+
+### FR-15: Moderasi & Log Admin (v2.0, P1)
+- **User Story:** Sebagai admin tim, saya ingin meninjau konten yang dilaporkan dan permintaan yang ditolak guardrail.
+- **Acceptance Criteria:**
+  - Layar Admin hanya untuk email yang terdaftar di server (`ADMIN_EMAILS`), berisi antrean laporan, penolakan guardrail, dan tindakan sembunyikan/pulihkan.
+  - Ringkasan harian lewat n8n ke Telegram admin.
+
 ---
 
 ## 9. Pengalaman Pengguna (UX), State Antarmuka & Identitas Visual
@@ -171,6 +241,9 @@ flowchart TD
 1. **Empty State:** Saat aplikasi baru dibuka sebelum tujuan dipilih, tampilkan peta bersih dengan ajakan ringkas memilih tujuan dan contoh skenario perjalanan cepat. Saat pencarian koridor tidak menemukan tempat yang muat dalam budget, tampilkan penjelasan spesifik alasan budget tidak mencukupi beserta opsi menaikkan budget atau tetap lanjut dengan rute dasar tanpa singgah.
 2. **Loading / Agent Thinking State:** Menampilkan *live audit log* langkah demi langkah disertai pose maskot **Albird** sedang mencari/menoleh, waktu tunggu berjalan, dan tombol batalkan jika melewati ambang batas waktu (*timeout*).
 3. **Error State:** Pesan bahasa manusia dalam Bahasa Indonesia untuk kegagalan jaringan, izin GPS ditolak, kuota layanan penuh, atau kegagalan batas iterasi agen, selalu disertai tombol **"Coba Lagi"** atau **"Ubah Rencana"**.
+
+### Struktur Layar v2.0
+Navigasi bawah 4 tab **Maps | Social | Jurnal | Akun** (avatar Google di tab Akun), peta penuh layar di tab Maps, bottom sheet bertingkat, navigasi bertema gelap, dan cahaya ambient yang mengikuti waktu dan cuaca. Daftar layar lengkap: [DESIGN_BRIEF.md](./DESIGN_BRIEF.md) bagian 4.
 
 ### Identitas Visual, Maskot & Standar Aksesibilitas
 - **Bahasa Antarmuka:** Bahasa Indonesia yang lugas, alami, tanpa istilah pemasaran AI berlebihan, tanpa karakter *em dash*, dan tanpa emoji dekoratif.
@@ -201,8 +274,10 @@ flowchart TD
 1. **Model Penalaran & Function Calling:** Gemini API (lewat endpoint OpenAI-compatible resmi) untuk menafsirkan niat bahasa alami, memilih urutan pemanggilan tool, dan merangkum alasan rekomendasi. Gateway 9router milik tim hanya menjadi cadangan opsional. Koordinat pengguna tidak dikirim ke model.
 2. **Data Geokode, Rute & POI Global:** OpenRouteService untuk rute dan geokode, Overpass API (OpenStreetMap) untuk tempat di sepanjang koridor.
 3. **Data Cuaca Koridor:** Open-Meteo API pada koordinat titik tengah perjalanan.
-4. **Peta:** MapLibre GL JS dengan style OpenFreeMap (data © OpenStreetMap contributors).
-5. **Infrastruktur:** VPS milik tim (Docker, reverse proxy HTTPS) dengan pemantauan uptime lewat n8n.
+4. **Peta:** MapLibre GL JS dengan style OpenFreeMap (data © OpenStreetMap contributors), bergaya Google Maps tanpa memakai Google Maps SDK (yang mewajibkan billing).
+5. **Infrastruktur:** VPS Debian milik tim dengan Dokploy (HTTPS otomatis), SQLite dan folder media di volume VPS, pemantauan dan ringkasan harian lewat n8n.
+6. **Login:** Google Sign-In lewat Android Credential Manager dan project Google Cloud gratis (tanpa billing).
+7. **Suara:** pengenal suara bawaan Android.
 
 ### Asumsi & Keterbatasan Produk v1.0 yang Diakui Secara Transparan
 1. **Profil Sepeda Motor:** Penyedia rute terbuka global standar belum menyediakan profil khusus sepeda motor yang memodelkan selap-selip kemacetan atau jalan tikus mikro, sehingga opsi **Motor / Mobil** memakai profil `driving-car`.
